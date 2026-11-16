@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poster Lab — Week 15 | Digital Design 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@400;700&family=Oswald:wght@400;700&family=Pacifico&family=Rye&family=Roboto+Slab:wght@400;700&family=Lora:wght@400;700&family=Bungee&display=swap" rel="stylesheet">
+<style>
+:root{
+  --maroon:#8A0635; --maroon-dk:#5C0423; --ink:#0A0A0A; --silver:#9E9FA3;
+  --paper:#FFFFFF; --wash:#F4F1F2; --line:#D9D6D8;
+  --ok:#2E7D32; --ok-bg:#E8F3E9; --bad:#B3261E; --bad-bg:#FBE9E7;
+  --blue:#1F7AE0; --cyan:#00A0DC; --yellow:#FFE500;
+  --serif:Cambria, Caladea, Georgia, serif;
+  --sans:Calibri, Carlito, "Segoe UI", Arial, sans-serif;
+  --mono:"Courier New", Courier, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--wash);font-size:17px;line-height:1.45}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.sheet-head{background:var(--maroon);color:#fff;padding:22px 24px 0}
+.head-inner{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;justify-content:space-between}
+.head-inner h1{font-family:var(--serif);font-size:2.6rem;line-height:1;margin:0 0 6px}
+.head-inner p{margin:0 0 4px;color:#F1D3DD;max-width:54ch}
+.who{display:flex;gap:12px;flex-wrap:wrap}
+.who label{display:flex;flex-direction:column;font-size:.85rem;color:#F1D3DD}
+.who input{margin-top:3px;padding:7px 10px;border:2px solid transparent;border-radius:6px;width:210px;background:#fff;color:var(--ink)}
+.who input.short{width:110px}
+.who input.need{border-color:var(--yellow)}
+.days{max-width:1240px;margin:16px auto 0;display:flex;gap:6px;flex-wrap:wrap}
+.days button{border:0;border-radius:8px 8px 0 0;padding:9px 16px;background:var(--maroon-dk);color:#F1D3DD;font-weight:700}
+.days button small{display:block;font-weight:400;font-size:.78rem}
+.days button[aria-pressed="true"]{background:var(--wash);color:var(--maroon)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 24px 60px;display:grid;grid-template-columns:220px 1fr;gap:26px}
+nav ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;position:sticky;top:12px}
+nav button{width:100%;text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);display:flex;gap:10px;align-items:center}
+nav button .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--wash);font-weight:700;color:var(--maroon)}
+nav button .t{flex:1;line-height:1.2}
+nav button .t small{display:block;color:#666;font-size:.8rem}
+nav button[aria-current="step"]{border-color:var(--maroon);box-shadow:inset 0 0 0 1px var(--maroon)}
+nav button.done .n{background:var(--ok);color:#fff}
+.timer{margin-top:10px;padding:6px 12px;font-size:.9rem;color:#555}
+.station{position:relative;background:var(--paper);padding:26px 28px 30px;border-radius:2px;min-width:0}
+.station::before,.station::after{content:"";position:absolute;width:22px;height:22px;pointer-events:none}
+.station::before{top:-10px;left:-10px;border-top:1.5px solid var(--ink);border-left:1.5px solid var(--ink)}
+.station::after{bottom:-10px;right:-10px;border-bottom:1.5px solid var(--ink);border-right:1.5px solid var(--ink)}
+.station h2{font-family:var(--serif);color:var(--maroon);font-size:1.85rem;margin:0 0 4px;line-height:1.15}
+.station h3{font-family:var(--serif);font-size:1.2rem;margin:22px 0 8px}
+.time{color:#666;font-size:.9rem;margin:0 0 10px}
+.lede{margin:0 0 12px;max-width:80ch}
+kbd{font-family:var(--mono);background:var(--wash);border:1px solid #ccc;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:.88em}
+.btn{padding:9px 16px;border-radius:8px;border:2px solid var(--maroon);background:var(--maroon);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:var(--maroon)}
+.btn.sm{padding:5px 10px;font-size:.9rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.fb{margin-top:10px;padding:10px 14px;border-radius:8px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-bg);color:#1B5E20}
+.fb.bad{background:var(--bad-bg);color:#8C1D18}
+.fb.info{background:var(--wash);color:#333}
+.board{background:#E6E6E6;border-radius:6px;padding:10px;min-width:0}
+.board svg{display:block;width:100%;height:auto;background:#fff;user-select:none;-webkit-user-select:none}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.field{display:flex;flex-direction:column;margin-bottom:10px}
+.field span{font-weight:700;margin-bottom:3px}
+.field select{padding:7px 9px;border:1px solid #bbb;border-radius:6px;max-width:280px}
+.field.ok select{border-color:var(--ok);background:var(--ok-bg)}
+.field.bad select{border-color:var(--bad);background:var(--bad-bg)}
+.samples{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.sample{border:1px solid var(--line);border-radius:8px;padding:12px}
+.sample .spec{font-size:2rem;line-height:1.2;margin-bottom:8px;min-height:2.6rem}
+.sample.ok{border-color:var(--ok);background:var(--ok-bg)}
+.sample.bad{border-color:var(--bad);background:var(--bad-bg)}
+.ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ctrl input[type=range]{width:260px}
+.ctrl b{min-width:70px;font-variant-numeric:tabular-nums}
+.pnl{background:#ECECEC;border:1px solid #c9c9c9;border-radius:4px;font-size:.92rem}
+.pnl h4{margin:0;padding:6px 10px;background:#D6D6D6;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+.pnl .bd{padding:8px 10px;display:flex;flex-direction:column;gap:8px}
+.pnl label{display:flex;flex-direction:column;gap:2px}
+.pnl select,.pnl input[type=number]{padding:5px 7px;border:1px solid #aaa;border-radius:4px}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.swatches button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999}
+.swatches button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--blue)}
+.seg{display:flex;border:1px solid #aaa;border-radius:6px;overflow:hidden;width:max-content}
+.seg button{border:0;background:#fff;padding:5px 10px;border-right:1px solid #ddd}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--maroon);color:#fff}
+.checklist{list-style:none;padding:0;margin:8px 0 0}
+.checklist li{padding:3px 0}
+.checklist li::before{content:"\25CB  ";color:#999}
+.checklist li.ok::before{content:"\2713  ";color:var(--ok);font-weight:700}
+.checklist li.ok{color:#1B5E20}
+.mc label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer}
+.mc label:hover{background:var(--wash)}
+.mc label.ok{border-color:var(--ok);background:var(--ok-bg)}
+.mc label.bad{border-color:var(--bad);background:var(--bad-bg)}
+.q{border-top:1px solid var(--line);padding:14px 0}
+.q > p{margin:0 0 8px;font-weight:700}
+.mini{width:240px;height:320px;border:1px solid #bbb;position:relative;overflow:hidden;margin-bottom:10px;flex:none}
+.spotrow{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.demo{position:relative;height:300px;border:1px dashed #bbb;background:#fff;margin-bottom:8px;overflow:hidden}
+.tbox{position:absolute;outline:1px solid var(--blue)}
+.tbox .h{position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--blue);right:-7px;bottom:-7px;cursor:nwse-resize;touch-action:none}
+.tbox .over{position:absolute;right:-7px;bottom:-26px;width:14px;height:14px;border:1.5px solid var(--bad);color:var(--bad);font-size:12px;line-height:11px;text-align:center;background:#fff;display:none}
+.report table{border-collapse:collapse;width:100%;margin:10px 0 18px}
+.report th,.report td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+.report td.num{text-align:right}
+.report tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.report textarea{width:100%;min-height:100px;padding:10px;border:1px solid #bbb;border-radius:8px}
+.stamp{display:inline-block;border:3px solid var(--maroon);color:var(--maroon);font-family:var(--serif);font-weight:700;padding:6px 14px;transform:rotate(-3deg);font-size:1.2rem}
+.note{color:#555;font-size:.92rem}
+.fname{font-family:var(--mono);padding:8px 10px;border:1px solid #bbb;border-radius:6px;min-width:320px}
+.poster{display:grid;grid-template-columns:minmax(0,420px) 260px;gap:14px;align-items:start}
+@media (max-width:980px){ .grid2,.poster{grid-template-columns:1fr} }
+@media (max-width:860px){ .wrap{grid-template-columns:1fr} nav ol{position:static;flex-direction:row;overflow-x:auto} nav button{min-width:160px} .station{padding:20px 14px} }
+@media print{ nav,.row-actions,.no-print,.days{display:none!important} .wrap{display:block} body{background:#fff} }
+
+.seg{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header class="sheet-head">
+  <div class="head-inner">
+    <div>
+      <h1>Poster Lab</h1>
+      <p>Week 15: the Event Poster Project, from client brief to finished poster. Keep adjusting until each station is right. Trial and error is part of the process.</p>
+    </div>
+    <div class="who">
+      <label>Your name<input id="sname" autocomplete="name" placeholder="First and last name"></label>
+      <label>Class period<input id="speriod" class="short" placeholder="e.g. 4"></label>
+    </div>
+  </div>
+  <div class="days" id="days" role="group" aria-label="Choose the day"></div>
+</header>
+<div class="wrap">
+  <nav aria-label="Stations"><ol id="nav"></ol><div class="timer" id="timer"></div></nav>
+  <main id="stage" class="station" tabindex="-1"></main>
+</div>
+<script>
+(function(){
+"use strict";
+/* ===== TEACHER SETUP: same results link as the other labs ===== */
+var RESULTS_URL="https://script.google.com/macros/s/AKfycbzMG12sqfDj-7BREB8yngh7Lvc_S7kxCyMMPWEmJcf-9atS2lFbRAPCds_YCIRoW1xDNQ/exec";
+/* =============================================================== */
+var HAS_URL=/^https:\/\/script\.google\.com\//.test(RESULTS_URL);
+var KEY="dd1-poster-lab-w15";
+var $=function(s,r){return (r||document).querySelector(s);},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fb(el,cls,html){el.className="fb show "+cls;el.innerHTML=html;}
+function shuffle(a,seed){a=a.slice();var s=seed||7;for(var i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;var j=Math.floor(s/233280*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ================= color math ================= */
+function hex2rgb(h){h=h.replace("#","");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function rgb2hex(r){return "#"+r.map(function(v){return ("0"+Math.round(Math.max(0,Math.min(255,v))).toString(16)).slice(-2);}).join("").toUpperCase();}
+function rgb2hsb(c){var r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,h=0;
+  if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;}return [Math.round(h),Math.round(mx?d/mx*100:0),Math.round(mx*100)];}
+function hsb2hex(h,s,v){s/=100;v/=100;var c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c,r=0,g=0,b=0;
+  if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}
+  return rgb2hex([(r+m)*255,(g+m)*255,(b+m)*255]);}
+function lum(h){return hex2rgb(h).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}).reduce(function(a,v,i){return a+v*[0.2126,0.7152,0.0722][i];},0);}
+function contrast(a,b){var l1=lum(a),l2=lum(b);return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);}
+function cdist(a,b){var x=hex2rgb(a),y=hex2rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]);}
+function mix(a,b,t){var x=hex2rgb(a),y=hex2rgb(b);return rgb2hex([x[0]+(y[0]-x[0])*t,x[1]+(y[1]-x[1])*t,x[2]+(y[2]-x[2])*t]);}
+function chip(h,size){size=size||34;return '<span style="display:inline-block;width:'+size+'px;height:'+size+'px;border-radius:6px;background:'+h+';border:1px solid rgba(0,0,0,.25);vertical-align:middle"></span>';}
+
+/* Traditional (RYB) color wheel used by artists and designers */
+var WHEEL=[["Yellow","#FFE600"],["Yellow-orange","#FFB300"],["Orange","#FF8000"],["Red-orange","#F2481B"],["Red","#E01E1E"],["Red-violet","#B01E6B"],
+  ["Violet","#6A2C91"],["Blue-violet","#3C3C9E"],["Blue","#1E5AA8"],["Blue-green","#0E8C8C"],["Green","#2E9E3E"],["Yellow-green","#9CCB2B"]];
+function wedge(i,r1,r2){var a0=(-90-15+i*30)*Math.PI/180,a1=(-90+15+i*30)*Math.PI/180,cx=200,cy=200;function P(r,a){return (cx+r*Math.cos(a)).toFixed(1)+" "+(cy+r*Math.sin(a)).toFixed(1);}
+  return "M"+P(r1,a0)+" L"+P(r2,a0)+" A"+r2+" "+r2+" 0 0 1 "+P(r2,a1)+" L"+P(r1,a1)+" A"+r1+" "+r1+" 0 0 0 "+P(r1,a0)+" Z";}
+function wheelPos(i,r){var a=(-90+i*30)*Math.PI/180;return [200+r*Math.cos(a),200+r*Math.sin(a)];}
+
+/* ================= days ================= */
+var F={serif:"'Playfair Display', Caladea, Georgia, serif",sans:"Montserrat, Carlito, Arial, sans-serif",cond:"Oswald, 'Arial Narrow', Arial, sans-serif",
+  script:"Pacifico, 'Brush Script MT', cursive",display:"Rye, Impact, fantasy",slab:"'Roboto Slab', Rockwell, Georgia, serif",bungee:"Bungee, Impact, fantasy",lora:"Lora, Georgia, serif"};
+var FONT_NAMES={sans:"Montserrat (sans serif)",cond:"Oswald (condensed sans)",serif:"Playfair Display (serif)",slab:"Roboto Slab (slab serif)",lora:"Lora (serif)",display:"Rye (western display)",bungee:"Bungee (display)",script:"Pacifico (script)"};
+var BRIEFS=[
+ {id:"hoops",name:"Basketball Home Opener",client:"MCHS Athletics Department",audience:"Students, families, and the community",purpose:"Pack the gym for the first home game",tone:"Loud, energetic, full of school spirit",size:"18 \u00d7 24 in",
+  text:{headline:"HOME OPENER",sub:"Cowboys vs. Hornets",when:"Friday, Dec 4 \u00b7 7:00 PM",where:"Cowboy Gym",details:"Students free with ID \u00b7 Adults $5",cta:"Pack the gym! Wear maroon."},icon:"ball"},
+ {id:"toys",name:"Holiday Toy Drive",client:"MCHS Student Council",audience:"Students and staff",purpose:"Collect new, unwrapped toys for local kids",tone:"Warm, friendly, and generous",size:"11 \u00d7 17 in",
+  text:{headline:"TOY DRIVE",sub:"Cowboys Give Back",when:"Nov 30 \u2013 Dec 11",where:"Drop boxes: front office & library",details:"New, unwrapped toys for ages 2\u201312",cta:"Give a gift. Make a holiday."},icon:"gift"},
+ {id:"band",name:"Winter Band Concert",client:"MCHS Music Department",audience:"Families and the community",purpose:"Sell tickets to the concert",tone:"Elegant and festive",size:"18 \u00d7 24 in",
+  text:{headline:"Winter Concert",sub:"Cowboy Band & Jazz Ensemble",when:"Tuesday, Dec 8 \u00b7 7:00 PM",where:"MCHS Auditorium",details:"Tickets $3 at the door",cta:"Bring the whole family!"},icon:"music"}];
+var ROLES=[["headline","Headline"],["sub","Subhead"],["when","Date & time"],["where","Location"],["details","Details"],["cta","Call to action"]];
+var DAYS={
+ mon:{open:"2026-11-16",label:"Mon",date:"Nov 16",title:"The brief & mood board",exit:"Who is the audience for your poster, and what do you want them to do after seeing it?",
+  stations:[
+   {kind:"brief",title:"Choose your client brief",mins:8,text:"Every design project starts with a <b>brief</b>: who the client is, who the audience is, what the poster must say, and how it should feel. Choose one of the three real-world school briefs, then answer questions about it."},
+   {kind:"anatomy",title:"Anatomy of a poster",mins:7,text:"Strong event posters share the same parts. Name each numbered part of this sample poster."},
+   {kind:"mc",title:"Which poster is stronger?",mins:8,text:"Compare each pair of mini posters. Pick the main reason the stronger one works better.",qs:"PAIRS"},
+   {kind:"mood",title:"Build your mood board",mins:10,text:"A <b>mood board</b> sets the look and feel before you design. Pick three mood words, a color scheme, and two typefaces that fit your brief. Your poster will use these choices."},
+   {kind:"read",title:"Read: What makes a poster work",mins:9,read:"MON"}
+  ],
+  quiz:[
+   {q:"A design brief tells the designer\u2026",o:["who the client and audience are, what the piece must say, and how it should feel","which printer to buy","the designer\u2019s grade","how to use the Pen tool"],a:0},
+   {q:"The call to action on a poster\u2026",o:["tells the viewer what to do next","is always the date","is the photographer\u2019s name","is the background color"],a:0},
+   {q:"A mood board is used to\u2026",o:["plan the look and feel before designing","print the final poster","store passwords","count anchor points"],a:0},
+   {q:"About how long do most people look at a poster before deciding whether to stop?",o:["A few seconds","Ten minutes","An hour","A whole day"],a:0},
+   {q:"The focal point of a poster is\u2026",o:["the main visual that grabs attention first","the smallest text","the file name","the margin"],a:0}
+  ]},
+ tue:{open:"2026-11-17",label:"Tue",date:"Nov 17",title:"Thumbnails & layout",exit:"Which of your three thumbnails did you pick, and why does it work best for your brief?",
+  stations:[
+   {kind:"thirds",title:"Rule of thirds & alignment",mins:9,text:"Two quick layout skills. First, place the focal point on the rule-of-thirds grid. Then use the <b>Align</b> buttons, just like Illustrator&rsquo;s Align panel, to line up text and space it evenly."},
+   {kind:"mc",title:"Name that layout",mins:7,text:"Designers reuse a handful of proven layouts. Name the layout each mini poster uses.",qs:"LAYOUTS"},
+   {kind:"thumbs",title:"Sketch 3 thumbnails",mins:16,text:"<b>Thumbnails</b> are tiny, fast layout sketches. Arrange the four blocks (headline, focal image, info, and call to action) into <b>three different</b> layouts, then pick your favorite. Your poster will start from the one you pick."},
+   {kind:"read",title:"Read: Thumbnails & layout",mins:8,read:"TUE"}
+  ],
+  quiz:[
+   {q:"Thumbnails are\u2026",o:["small, quick sketches used to try out layouts","the final printed poster","high-resolution photos","a type of font"],a:0},
+   {q:"The rule of thirds suggests placing the focal point\u2026",o:["where the thirds lines cross","exactly in the corner","off the page","in the margin"],a:0},
+   {q:"Illustrator\u2019s Align panel is used to\u2026",o:["line up and evenly space objects","change colors","add text","export files"],a:0},
+   {q:"Why sketch more than one thumbnail?",o:["To compare ideas before spending time on one","Because the first one is always wrong","To use more paper","It is required by Illustrator"],a:0},
+   {q:"White space in a layout\u2026",o:["gives elements room to breathe and helps the eye","is wasted space","must be filled with text","only matters on websites"],a:0}
+  ]},
+ wed:{open:"2026-11-18",label:"Wed",date:"Nov 18",title:"Build the rough",exit:"What is the next thing you want to improve on your poster tomorrow?",
+  stations:[
+   {kind:"poster",level:"rough",title:"Build your rough",mins:32,text:"Your poster starts from your favorite thumbnail with your brief&rsquo;s text already in place. Move and size everything, add a focal visual (shapes and icons), and set your colors. Work toward the <b>Rough</b> checklist. Everything saves automatically."},
+   {kind:"read",title:"Read: From rough to final",mins:8,read:"WED"}
+  ],
+  quiz:[
+   {q:"A rough (or comp) is\u2026",o:["an early full-size version used to test the layout","the final printed piece","a thumbnail the size of a stamp","a list of fonts"],a:0},
+   {q:"Why block in big shapes before fussing over small details?",o:["The overall layout matters most; details come later","Small details are not important","It uses less ink","Illustrator requires it"],a:0},
+   {q:"Text that sits outside the safe margin\u2026",o:["could be trimmed off when printed","prints darker","is always fine","becomes a symbol"],a:0},
+   {q:"Saving new versions (v1, v2, v3) helps because\u2026",o:["you can go back if a change doesn\u2019t work","it makes the file smaller","it changes the colors","the printer requires it"],a:0},
+   {q:"Every required piece of information from the brief\u2026",o:["must appear on the poster","is optional","goes on the back","should be hidden"],a:0}
+  ]},
+ thu:{open:"2026-11-19",label:"Thu",date:"Nov 19",title:"Refine & critique",exit:"What feedback (glow or grow) did you act on today, and what did you change?",
+  stations:[
+   {kind:"critique",title:"Critique a sample poster",mins:7,text:"Before refining your own work, practice critique. This sample poster has four real problems. Select all four (and only those)."},
+   {kind:"poster",level:"refine",title:"Refine your poster",mins:28,text:"Polish hierarchy, type, and color. Use <b>Squint view</b> to check what reads first. Work toward the <b>Refine</b> checklist."},
+   {kind:"read",title:"Read: Giving and getting critique",mins:8,read:"THU"}
+  ],
+  quiz:[
+   {q:"Good critique is\u2026",o:["kind, specific, and helpful","as harsh as possible","only about what you like","about the designer, not the design"],a:0},
+   {q:"A \u201cglow\u201d in Glow & Grow is\u2026",o:["something that works well","something to fix","a lighting effect","a color scheme"],a:0},
+   {q:"The squint test helps you check\u2026",o:["what stands out first","spelling","file size","color mode"],a:0},
+   {q:"Small body text should have a contrast ratio of at least\u2026",o:["4.5:1","1:1","1.5:1","100:1"],a:0},
+   {q:"\u201cMake the date bigger so it reads right after the headline\u201d is an example of feedback that is\u2026",o:["specific and helpful","vague","rude","off topic"],a:0}
+  ]},
+ fri:{open:"2026-11-20",label:"Fri",date:"Nov 20",title:"Finish, export & reflect",exit:"Design rationale: in 3\u20134 sentences, explain how your poster meets the client\u2019s brief.",
+  stations:[
+   {kind:"poster",level:"final",title:"Final polish",mins:15,text:"Last pass. Work toward the <b>Final</b> checklist: hierarchy, contrast, call to action, and the squint test."},
+   {kind:"export",title:"Name & export",mins:4,text:"Export your poster as a PNG using the class naming formula, then attach it in Google Classroom."},
+   {kind:"selfassess",title:"Self-assessment",mins:8,text:"Score your own poster on the project rubric. Be honest. Your teacher will compare it with their own scores."}
+  ],
+  quiz:[
+   {q:"Which file name follows the class formula for this project?",o:["Garcia_M_EventPoster_v1.png","poster final.png","EventPoster.png","maria poster v1.png"],a:0},
+   {q:"A design rationale explains\u2026",o:["why your design choices fit the client\u2019s brief","how to install Illustrator","the printer\u2019s settings","your favorite color"],a:0},
+   {q:"Which creates the strongest hierarchy?",o:["A big, bold headline with smaller supporting text","Every line the same size","Five different fonts","Tiny text everywhere"],a:0},
+   {q:"Large headline text needs a contrast ratio of at least\u2026",o:["3:1","1:1","10:1","0.5:1"],a:0},
+   {q:"Why use colors from one color scheme?",o:["The design looks planned and unified","It uses less ink","It is required by law","It makes the file smaller"],a:0},
+   {q:"The call to action should\u2026",o:["stand out enough to be noticed","be hidden at the bottom in gray","match the background color","be left off"],a:0},
+   {q:"Before printing a real poster, designers would\u2026",o:["run a preflight check and outline or package the fonts","delete the file","change it to RGB","remove the margins"],a:0},
+   {q:"What should go in the safe margin area?",o:["Nothing important; keep text inside the margin","The headline","The date","The call to action"],a:0}
+  ]}
+};
+var DAY_ORDER=["mon","tue","wed","thu","fri"];
+function mini(inner,bg){return '<div style="display:inline-block;width:150px;height:200px;border:1px solid #bbb;position:relative;overflow:hidden;background:'+(bg||"#fff")+';vertical-align:top;margin-right:10px;font-family:Arial">'+inner+'</div>';}
+function blk(x,y,w,h,c,t,fs){return '<div style="position:absolute;left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;background:'+c+';color:#fff;font:700 '+(fs||10)+'px Arial;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1">'+(t||"")+'</div>';}
+function txt(x,y,w,s,c,t,b,al){return '<div style="position:absolute;left:'+x+'px;top:'+y+'px;width:'+w+'px;font:'+(b?700:400)+' '+s+'px Arial;color:'+c+';text-align:'+(al||"left")+';line-height:1.1">'+t+'</div>';}
+var MCSETS={
+ PAIRS:[
+  {q:mini(txt(10,20,130,12,"#000","SPRING DANCE")+txt(10,40,130,12,"#000","Friday 7 PM")+txt(10,60,130,12,"#000","Gym")+txt(10,80,130,12,"#000","$5 at the door"))+mini(txt(10,22,130,26,"#8A0635","SPRING DANCE",1)+txt(10,80,130,13,"#000","Friday \u00b7 7 PM",1)+txt(10,100,130,11,"#000","Gym")+txt(10,160,130,10,"#555","$5 at the door"))+"<br>A vs. B",o:["B has a clear hierarchy; A is all one size","A uses more colors","A has a bigger margin","B uses more fonts"],a:0,html:true},
+  {q:mini(blk(0,0,150,200,"#2E9E3E")+txt(10,30,130,22,"#E01E1E","CAR WASH",1)+txt(10,80,130,12,"#E01E1E","Saturday 9\u20131"))+mini(blk(0,0,150,200,"#14213D")+txt(10,30,130,22,"#FFFFFF","CAR WASH",1)+txt(10,80,130,12,"#F2B705","Saturday 9\u20131"))+"<br>A vs. B",o:["B has strong contrast; A\u2019s red on green is hard to read","A is more colorful, so it is stronger","B has more text","A is better because it is green"],a:0,html:true},
+  {q:mini(blk(30,40,90,70,"#9E9FA3","IMAGE")+txt(10,130,130,16,"#8A0635","ART SHOW",1,"center")+txt(10,160,130,10,"#000","Library \u00b7 May 3",0,"center"))+mini(blk(-4,-4,60,40,"#9E9FA3","IMG")+txt(60,90,120,16,"#8A0635","ART SHOW",1)+txt(-8,190,130,10,"#000","Library \u00b7 May 3"))+"<br>A vs. B",o:["A keeps everything inside the margins; B runs off the edges","B is more exciting because it is cut off","A has too much white space","B has a better font"],a:0,html:true},
+  {q:mini(txt(10,20,130,22,"#8A0635","FOOD DRIVE",1)+txt(10,60,130,12,"#000","Nov 1\u201315")+txt(10,80,130,11,"#000","Front office"))+mini(txt(10,20,130,22,"#8A0635","FOOD DRIVE",1)+txt(10,60,130,12,"#000","Nov 1\u201315")+txt(10,80,130,11,"#000","Front office")+blk(10,140,130,30,"#8A0635","Bring 2 cans!",12))+"<br>A vs. B",o:["B tells people what to do with a call to action","A has more white space, so it wins","B uses fewer words","A has a better headline"],a:0,html:true},
+  {q:mini(blk(0,0,150,200,"#F2F2F2")+txt(10,20,130,20,"#000","BOOK FAIR",1,"center")+'<div style="position:absolute;left:52px;top:70px;font-size:40px">\uD83D\uDCDA</div>'+txt(10,140,130,11,"#000","Library \u00b7 All week",0,"center"))+mini(blk(0,0,150,200,"#F2F2F2")+txt(14,18,130,18,"#000","BOOK FAIR",1)+txt(34,60,120,12,"#000","Library",0,"right")+txt(4,100,120,12,"#000","All week",0,"center")+txt(40,150,100,11,"#000","Bring a friend"))+"<br>A vs. B",o:["A has consistent alignment and a focal image; B\u2019s text is scattered","B is more creative because nothing lines up","A is too centered","B has more colors"],a:0,html:true}],
+ LAYOUTS:[["Symmetrical (centered)",mini(txt(10,20,130,18,"#8A0635","CONCERT",1,"center")+blk(35,55,80,60,"#9E9FA3","IMG")+txt(10,130,130,11,"#000","Dec 8 \u00b7 7 PM",0,"center")+txt(10,150,130,10,"#000","Auditorium",0,"center"))],
+   ["Asymmetrical",mini(blk(70,0,80,200,"#8A0635")+txt(8,30,60,16,"#000","ART<br>SHOW",1)+txt(8,120,60,10,"#000","May 3<br>Library"))],
+   ["Full-bleed image",mini(blk(0,0,150,200,"#5E6166","")+txt(10,120,130,22,"#FFFFFF","GAME DAY",1)+txt(10,150,130,11,"#FFE600","Friday 7 PM"))],
+   ["Grid (modular)",mini(blk(8,8,64,64,"#8A0635")+blk(78,8,64,64,"#9E9FA3")+blk(8,78,64,64,"#9E9FA3")+blk(78,78,64,64,"#8A0635")+txt(8,152,134,12,"#000","CLUB FAIR",1)+txt(8,170,134,9,"#000","Main gym \u00b7 Wed"))],
+   ["Rule of thirds",mini('<div style="position:absolute;left:50px;top:0;width:1px;height:200px;background:#ddd"></div><div style="position:absolute;left:100px;top:0;width:1px;height:200px;background:#ddd"></div><div style="position:absolute;top:67px;left:0;height:1px;width:150px;background:#ddd"></div><div style="position:absolute;top:133px;left:0;height:1px;width:150px;background:#ddd"></div>'+'<div style="position:absolute;left:78px;top:45px;width:44px;height:44px;border-radius:50%;background:#F2B705"></div>'+txt(8,150,134,16,"#14213D","STAR PARTY",1))],
+   ["Z-pattern",mini(txt(8,10,80,16,"#8A0635","5K RUN",1)+blk(100,10,40,20,"#9E9FA3","logo",8)+'<div style="position:absolute;left:20px;top:40px;width:110px;height:2px;background:#ccc;transform:rotate(45deg);transform-origin:0 0"></div>'+txt(8,160,70,10,"#000","Sat \u00b7 8 AM")+blk(90,155,52,24,"#8A0635","Sign up",9))]]
+   .map(function(x,k,all){var opts=[x[0]].concat(all.filter(function(y){return y[0]!==x[0];}).map(function(y){return y[0];}).slice(k%3,k%3+3));return {q:"Layout "+(k+1)+":<br>"+x[1],o:opts,a:0,html:true};})
+};
+/* shuffle answer positions so it's not always the first choice */
+Object.keys(MCSETS).forEach(function(k){MCSETS[k]=MCSETS[k].map(function(q,i){var right=q.o[q.a],rest=q.o.filter(function(o,j){return j!==q.a;}),pos=(i*3+1)%q.o.length;rest.splice(pos,0,right);return Object.assign({},q,{o:rest,a:pos});});});
+DAYS.mon.quiz=DAYS.mon.quiz;["mon","tue","wed","thu","fri"].forEach(function(d){DAYS[d].quiz=DAYS[d].quiz.map(function(q,i){var right=q.o[q.a],rest=q.o.filter(function(o,j){return j!==q.a;}),pos=(i*2+1)%q.o.length;rest.splice(pos,0,right);return {q:q.q,o:rest,a:pos};});});
+var READ={
+ MON:{p:["In the 1890s, the streets of Paris were covered in bright, giant posters. Artists like Jules Ch\u00e9ret and Henri de Toulouse-Lautrec designed them for theaters, caf\u00e9s, and products, and people collected them like art. In the 1930s, the U.S. government&rsquo;s WPA poster project hired artists to design posters about health, safety, travel, and community events. Posters have always had the same job: grab attention fast and tell people what to do.",
+   "That job is hard because people give a poster only a few seconds. Someone walking down a hallway decides almost instantly whether to stop. So a strong event poster is built from a few predictable parts. A <b>headline</b> names the event. A <b>focal point</b>, usually a bold image or shape, catches the eye. The <b>event details</b> answer when, where, and how much. The <b>call to action</b> tells viewers what to do next: buy tickets, show up, donate, wear maroon.",
+   "Before designing anything, professionals read the <b>design brief</b>. A brief lists the client, the audience, the purpose, the required information, the size, and the tone. A poster can be beautiful and still fail if it ignores the brief, like a festive, elegant concert poster that leaves off the ticket price.",
+   "Next, designers often build a <b>mood board</b>: a collection of colors, typefaces, words, and images that capture the feeling the poster should have. A basketball poster might be loud and energetic, while a concert poster might feel elegant and calm. The mood board keeps every later decision pointed in the same direction."],
+  qs:[{q:"Jules Ch\u00e9ret and Toulouse-Lautrec designed posters in\u2026",o:["Paris in the 1890s","New York in 2010","London in 1066","Florida in 1999"],a:0},
+      {q:"What did the WPA poster project do in the 1930s?",o:["Hired artists to design posters about health, safety, travel, and events","Banned posters","Invented Illustrator","Printed money"],a:0},
+      {q:"Why must posters communicate quickly?",o:["People decide in a few seconds whether to stop","Posters are expensive","Ink fades quickly","Posters are always small"],a:0},
+      {q:"Which part answers when, where, and how much?",o:["The event details","The focal point","The mood board","The margin"],a:0},
+      {q:"Which is NOT usually part of a design brief?",o:["The designer\u2019s favorite snack","The audience","The required information","The tone"],a:0},
+      {q:"A mood board helps by\u2026",o:["keeping design decisions pointed toward the same feeling","replacing the brief","printing the poster","counting words"],a:0}]},
+ TUE:{p:["Designers almost never start at full size. They start with <b>thumbnails</b>: tiny, rough sketches, often just boxes and lines, that test where the big pieces go. Thumbnails are fast on purpose. In ten minutes a designer can try six layouts, compare them, and throw away the weak ones before spending hours on the wrong idea.",
+   "Good thumbnails focus on the big shapes: the headline block, the focal image, the information, and the call to action. Details like exact fonts and colors come later.",
+   "A few layout ideas show up again and again. A <b>symmetrical</b> layout centers everything and feels formal and calm. An <b>asymmetrical</b> layout balances uneven parts for more energy. A <b>grid</b> divides the page into columns and rows. The <b>rule of thirds</b> divides the page into a 3-by-3 grid and places the focal point where lines cross, which usually feels more interesting than dead center. Many posters also follow a <b>Z-pattern</b>, the path the eye travels across the top, diagonally through the middle, and across the bottom.",
+   "Alignment holds a layout together. When text and shapes share invisible lines, the design looks organized and intentional. Illustrator&rsquo;s <b>Align panel</b> lines objects up perfectly and can <b>distribute</b> them so the spaces between them are equal. And never forget <b>white space</b>: empty areas give important elements room to stand out."],
+  qs:[{q:"Why are thumbnails drawn small and fast?",o:["To try many layout ideas before committing to one","Because paper is expensive","To make the final poster smaller","Because the printer requires it"],a:0},
+      {q:"Which layout centers everything and feels formal?",o:["Symmetrical","Asymmetrical","Z-pattern","Full-bleed"],a:0},
+      {q:"In the rule of thirds, the focal point goes\u2026",o:["where the grid lines cross","in the exact center","in a corner","outside the page"],a:0},
+      {q:"\u201cDistribute\u201d in the Align panel makes\u2026",o:["the spaces between objects equal","objects bigger","colors brighter","text bold"],a:0},
+      {q:"White space is\u2026",o:["empty space that helps important elements stand out","a mistake to fill","only for websites","the background color white only"],a:0}]},
+ WED:{p:["Once a thumbnail is chosen, designers build a <b>rough</b>, sometimes called a comp. It&rsquo;s a full-size version that tests whether the layout really works. Roughs aren&rsquo;t pretty yet; they&rsquo;re honest.",
+   "Professionals build in a smart order. First, <b>block in</b> the big shapes: the background, the focal image area, and the headline. Second, place all the <b>required text</b> from the brief so nothing gets forgotten. Third, set the <b>type hierarchy</b> so the headline reads first, then the date and place. Fourth, apply your <b>color scheme</b> from the mood board. Details like small icons, textures, and fine spacing come last.",
+   "Why this order? Because the big decisions affect everything else. If you spend twenty minutes perfecting a tiny star and then discover the layout doesn&rsquo;t work, that time is lost.",
+   "Keep everything inside the <b>safe margin</b>. Printers can&rsquo;t trim perfectly, so text near the edge risks being cut off, the same lesson you learned with business cards and bleed.",
+   "Finally, save versions as you go: <b>v1, v2, v3</b>. If a bold experiment doesn&rsquo;t work, you can go back. That&rsquo;s why the class file-naming formula ends with a version number."],
+  qs:[{q:"A rough is\u2026",o:["a full-size test of the layout","the printed final","a mood board","a tiny thumbnail"],a:0},
+      {q:"What should you do first when building a rough?",o:["Block in the big shapes","Perfect a small icon","Pick the file name","Add textures"],a:0},
+      {q:"Why place all the required text early?",o:["So nothing from the brief gets forgotten","Because text is decoration","To make the file bigger","To skip hierarchy"],a:0},
+      {q:"Why keep text inside the safe margin?",o:["Printers can\u2019t trim perfectly, so edge text might be cut off","It looks smaller","It changes the color","Margins are required by fonts"],a:0},
+      {q:"Saving v1, v2, v3 lets you\u2026",o:["go back if an experiment doesn\u2019t work","print faster","use more fonts","skip the brief"],a:0}]},
+ THU:{p:["Every professional designer shows unfinished work to others. Feedback, called <b>critique</b>, is how good designs become great ones. But critique only helps when it&rsquo;s done well.",
+   "Educator Ron Berger popularized a simple rule: feedback should be <b>kind, specific, and helpful</b>. Kind means it&rsquo;s about the work, not the person. Specific means it points to something exact. &ldquo;Make the date bigger so it reads right after the headline&rdquo; is specific; &ldquo;it&rsquo;s fine&rdquo; is not. Helpful means it gives the designer something they can actually act on.",
+   "Many classes use <b>Glow and Grow</b>. A glow names something that works. A grow names one thing to improve. Starting with a glow helps the designer hear the grow.",
+   "When receiving critique, listen first and ask questions. You don&rsquo;t have to accept every suggestion, but you should understand it. The designer decides, and then explains the decision.",
+   "Use quick tests on your own work too. The <b>squint test</b> blurs details so you can see what stands out first. A <b>contrast check</b> makes sure every line of text is readable: at least 4.5:1 for small text and 3:1 for large headlines. And compare the poster to the brief: is every required piece of information there?"],
+  qs:[{q:"Feedback should be kind, specific, and\u2026",o:["helpful","long","anonymous","loud"],a:0},
+      {q:"Which comment is specific?",o:["\u201cMake the date bigger so it reads right after the headline.\u201d","\u201cIt\u2019s fine.\u201d","\u201cI don\u2019t like it.\u201d","\u201cCool.\u201d"],a:0},
+      {q:"A \u201cgrow\u201d is\u2026",o:["one thing to improve","something that works","a type of font","a printing problem"],a:0},
+      {q:"When you receive critique, you should first\u2026",o:["listen and ask questions to understand","argue","delete your work","ignore it"],a:0},
+      {q:"Who makes the final decision about feedback on your design?",o:["You, the designer, and you should be able to explain why","Whoever spoke last","Nobody","The printer"],a:0}]}
+};
+
+/* ================= state & shell ================= */
+var S={sid:"",name:"",period:"",day:"",days:{},brief:"",mood:null,thumbFav:null,poster:null};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv)S=Object.assign(S,sv);}catch(e){}
+if(!S.sid)S.sid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+var now=new Date(),iso=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+var PREVIEW=/[?&]preview=cowboys\b/i.test(location.search);
+function isOpen(k){return PREVIEW||iso>=DAYS[k].open;}
+var todayKey=DAY_ORDER.filter(function(k){return DAYS[k].open===iso;})[0];
+if(todayKey)S.day=todayKey;else if(!DAYS[S.day]||!isOpen(S.day)){var od=DAY_ORDER.filter(isOpen);S.day=od.length?od[od.length-1]:"mon";}
+function D(){var k=S.day;if(!S.days[k])S.days[k]={cur:0,start:Date.now(),st:{},quiz:{},exit:""};return S.days[k];}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function pages(){var d=DAYS[S.day],p=d.stations.map(function(s,i){return {kind:"st",i:i,title:s.title,mins:s.mins};});p.push({kind:"quiz",title:"Quick check",mins:5});p.push({kind:"report",title:"Lab report"});return p;}
+function stState(i){var d=D();if(!d.st[i])d.st[i]={best:0,passed:false,checks:0,tries:0};return d.st[i];}
+/* No penalty for attempts: score = best share of items correct */
+function record(st,pct,note){st.checks++;if(pct>st.best)st.best=pct;if(pct===100)st.passed=true;if(note)st.note=note;save();renderNav();}
+function quizScore(){var d=D(),q=DAYS[S.day].quiz,g=0,done=0;q.forEach(function(x,i){var r=d.quiz[i];if(r&&r.ok){done++;g+=r.tries<=2?1:0.5;}});return {got:g,of:q.length,done:done===q.length};}
+
+function payload(status){
+  var day=DAYS[S.day],d=D(),acc=[],passed=0,details=[];
+  day.stations.forEach(function(s,i){var r=d.st[i];acc.push(r&&r.checks?r.best:"");if(r&&r.passed)passed++;
+    details.push(s.title+": "+(r&&r.checks?r.best+"%"+(r.passed?" \u2713":"")+", "+r.checks+" checks"+(r.note?" ("+r.note+")":""):"not tried"));});
+  var tried=acc.filter(function(v){return v!=="";}),q=quizScore();
+  return {lab:"pen",sid:S.sid,day:"Poster Lab \u00b7 "+day.label+" "+day.date+" \u2013 "+day.title,name:S.name,period:S.period,status:status,minutes:Math.floor((Date.now()-d.start)/60000),
+    passed:passed,stations:day.stations.length,avgAcc:tried.length?Math.round(tried.reduce(function(a,b){return a+b;},0)/tried.length):"",quiz:q.got,quizOf:q.of,acc:acc,details:details.join("; "),exit:d.exit||""};}
+function send(status,cb){if(!HAS_URL||!S.name){cb&&cb(false);return;}
+  try{fetch(RESULTS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload(status))}).then(function(){cb&&cb(true);}).catch(function(){cb&&cb(false);});}catch(e){cb&&cb(false);}}
+var syncT=null;function autoSync(){if(!HAS_URL)return;clearTimeout(syncT);syncT=setTimeout(function(){send(D().submittedAt?"Submitted (updated)":"In progress");},4000);}
+var activeKey=null;document.addEventListener("keydown",function(e){if(activeKey)activeKey(e);});
+function renderDays(){var box=$("#days");box.innerHTML="";DAY_ORDER.forEach(function(k){var d=DAYS[k],b=document.createElement("button");b.setAttribute("aria-pressed",k===S.day);
+  b.innerHTML=(isOpen(k)?"":"\uD83D\uDD12 ")+d.label+" "+d.date+"<small>"+(isOpen(k)?d.title:"Opens "+d.label+" "+d.date)+"</small>";b.onclick=function(){S.day=k;save();render();};box.appendChild(b);});}
+function isDone(p){if(p.kind==="st")return stState(p.i).passed;if(p.kind==="quiz")return quizScore().done;return false;}
+function renderNav(){autoSync();var nav=$("#nav");nav.innerHTML="";var d=D();
+  pages().forEach(function(p,i){var li=document.createElement("li"),b=document.createElement("button");if(isDone(p))b.className="done";if(i===d.cur)b.setAttribute("aria-current","step");
+    b.innerHTML='<span class="n">'+(p.kind==="report"?"\u2713":(i+1))+'</span><span class="t">'+esc(p.title)+'<small>'+(p.kind==="report"?"Turn in":(isDone(p)?"Complete":"About "+p.mins+" min"))+'</small></span>';
+    b.onclick=function(){go(i);};li.appendChild(b);nav.appendChild(li);});
+  $("#timer").textContent="Time in lab today: "+Math.floor((Date.now()-d.start)/60000)+" min";}
+function go(i){D().cur=i;save();render();$("#stage").focus({preventScroll:true});window.scrollTo(0,0);}
+function lockedPage(){activeKey=null;var day=DAYS[S.day];$("#nav").innerHTML="";$("#timer").textContent="";var od=DAY_ORDER.filter(isOpen);
+  $("#stage").innerHTML='<h2>\uD83D\uDD12 '+esc(day.label+" "+day.date)+': '+esc(day.title)+'</h2><p class="lede">This day unlocks on <b>'+esc(day.label+" "+day.date)+'</b>. Come back then!</p>'+
+   (od.length?'<div class="row-actions"><button class="btn" id="gotoday">Go to '+esc(DAYS[od[od.length-1]].label)+'\u2019s stations</button></div>':'<p class="note">The Poster Lab opens Monday, Nov 16.</p>');
+  var g=$("#gotoday");if(g)g.onclick=function(){S.day=od[od.length-1];save();render();};}
+var KINDS={};
+function render(){renderDays();if(!isOpen(S.day)){lockedPage();return;}var d=D(),pg=pages();if(d.cur>=pg.length)d.cur=0;renderNav();var p=pg[d.cur],st=$("#stage");activeKey=null;
+  if(p.kind==="quiz")quizPage(st);else if(p.kind==="report")reportPage(st);else{var sd=DAYS[S.day].stations[p.i];KINDS[sd.kind](st,p.i,sd);}}
+function nextBtn(){return D().cur<pages().length-1?'<button class="btn ghost" data-next>Next</button>':'';}
+function wireNext(st){var nb=$("[data-next]",st);if(nb)nb.onclick=function(){go(D().cur+1);};}
+function head(sd,i){return '<h2>'+esc(DAYS[S.day].label)+' station '+(i+1)+': '+esc(sd.title)+'</h2><p class="time">About '+sd.mins+' minutes \u00b7 no penalty for extra tries</p><p class="lede">'+sd.text+'</p>';}
+function scoreLine(st){return st.checks?'<p class="note">Your score so far: <b>'+st.best+'%</b>'+(st.passed?" \u2713 complete":"")+'</p>':'';}
+
+/* ================= generic: per-question MC (retry until right, no penalty) ================= */
+function mcBlock(host,qs,store,onDone){
+  host.innerHTML=qs.map(function(q,k){var nm='m'+k+Math.random().toString(36).slice(2,6);return '<div class="q" data-k="'+k+'"><p>'+(k+1)+'. '+(q.html?q.q:esc(q.q))+'</p><div class="mc">'+q.o.map(function(o,j){return '<label><input type="radio" name="'+nm+'" value="'+j+'"><span'+(q.mono?' style="font-family:var(--mono)"':'')+'>'+esc(o)+'</span></label>';}).join("")+'</div><button class="btn sm">Check</button><div class="fb"></div></div>';}).join("");
+  $$(".q",host).forEach(function(el){var k=+el.dataset.k,q=qs[k],r=store[k]||{tries:0,ok:false},btn=$(".btn",el),box=$(".fb",el);
+    function lock(){btn.disabled=true;$$("input",el).forEach(function(x){x.disabled=true;if(+x.value===q.a){x.checked=true;x.closest("label").classList.add("ok");}});fb(box,"ok","Correct.");}
+    if(r.ok)lock();
+    btn.onclick=function(){var c=$("input:checked",el);if(!c){fb(box,"info","Choose an answer first.");return;}r.tries++;
+      if(+c.value===q.a){r.ok=true;lock();}else{c.closest("label").classList.add("bad");c.checked=false;fb(box,"bad","Not quite. Try another answer.");}
+      store[k]=r;onDone();};});
+}
+function mcStation(stage,i,sd,qs){var st=stState(i);st.qs=st.qs||{};
+  stage.innerHTML=head(sd,i)+'<div id="mcb"></div><div id="sc"></div><div class="row-actions">'+nextBtn()+'</div>';
+  function upd(){var ok=qs.filter(function(q,k){return st.qs[k]&&st.qs[k].ok;}).length,tries=Object.keys(st.qs).reduce(function(a,k){return a+st.qs[k].tries;},0);
+    record(st,Math.round(ok/qs.length*100),tries+" tries for "+qs.length+" questions");$("#sc",stage).innerHTML=scoreLine(st);}
+  mcBlock($("#mcb",stage),qs,st.qs,upd);$("#sc",stage).innerHTML=scoreLine(st);wireNext(stage);}
+KINDS.mc=function(stage,i,sd){mcStation(stage,i,sd,MCSETS[sd.qs]);};
+KINDS.read=function(stage,i,sd){var R=READ[sd.read],st=stState(i);st.qs=st.qs||{};
+  stage.innerHTML=head(sd,i).replace('<p class="lede">undefined</p>','')+'<article style="max-width:72ch;font-family:var(--serif);font-size:1.08rem;line-height:1.65;background:#FBFAF9;border-left:4px solid var(--maroon);padding:14px 22px;margin:0 0 18px">'+R.p.map(function(p){return '<p>'+p+'</p>';}).join("")+'</article><h3>Questions</h3><div id="mcb"></div><div id="sc"></div><div class="row-actions">'+nextBtn()+'</div>';
+  function upd(){var ok=R.qs.filter(function(q,k){return st.qs[k]&&st.qs[k].ok;}).length;record(st,Math.round(ok/R.qs.length*100));$("#sc",stage).innerHTML=scoreLine(st);}
+  mcBlock($("#mcb",stage),R.qs,st.qs,upd);$("#sc",stage).innerHTML=scoreLine(st);wireNext(stage);};
+/* sort: one answer per item, check all at once, keep fixing */
+KINDS.sort=function(stage,i,sd){var st=stState(i);st.v=st.v||{};
+  stage.innerHTML=head(sd,i)+sd.items.map(function(it,k){return '<div class="q" data-k="'+k+'" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><p style="margin:0;min-width:260px">'+(k+1)+'. '+it[0]+'</p><div class="seg">'+sd.opts.map(function(o,j){return '<button data-o="'+j+'" aria-pressed="'+(st.v[k]===j)+'">'+esc(o)+'</button>';}).join("")+'</div></div>';}).join("")+
+    '<div class="row-actions"><button class="btn" id="chk">Check answers</button>'+nextBtn()+'</div><div class="fb" id="sfb"></div><div id="sc">'+scoreLine(st)+'</div>';
+  $$(".q",stage).forEach(function(el){var k=+el.dataset.k;$$("button",el).forEach(function(b){b.onclick=function(){st.v[k]=+b.dataset.o;$$("button",el).forEach(function(x){x.setAttribute("aria-pressed",x===b);});el.style.background="";save();};});});
+  $("#chk",stage).onclick=function(){var right=0;sd.items.forEach(function(it,k){var el=$('.q[data-k="'+k+'"]',stage);if(st.v[k]==null){el.style.background="";return;}var ok=st.v[k]===it[1];el.style.background=ok?"var(--ok-bg)":"var(--bad-bg)";if(ok)right++;});
+    record(st,Math.round(right/sd.items.length*100));$("#sc",stage).innerHTML=scoreLine(st);
+    fb($("#sfb",stage),right===sd.items.length?"ok":"info",right===sd.items.length?"All "+right+" correct!":right+" of "+sd.items.length+" correct so far. Change the red (or blank) ones and check again.");};
+  wireNext(stage);};
+
+/* shuffle reading answers too */
+Object.keys(READ).forEach(function(k){READ[k].qs=READ[k].qs.map(function(q,i){var right=q.o[q.a],rest=q.o.filter(function(o,j){return j!==q.a;}),pos=(i*3+2)%q.o.length;rest.splice(pos,0,right);return {q:q.q,o:rest,a:pos};});});
+function brief(){return BRIEFS.filter(function(b){return b.id===S.brief;})[0]||null;}
+var SCHEMES={"Monochromatic":[0],"Analogous":[-1,0,1],"Complementary":[0,6],"Split-complementary":[0,5,7],"Triadic":[0,4,8]};
+var BRAND=["#FFFFFF","#0A0A0A","#8A0635","#9E9FA3"];
+function palette(){var m=S.mood||{};var out=[];if(m.scheme){SCHEMES[m.scheme].forEach(function(o){var c=WHEEL[(m.base+o+12)%12][1];out.push(mix(c,"#FFFFFF",.6),mix(c,"#FFFFFF",.3),c,mix(c,"#000000",.35),mix(c,"#000000",.6));});}return out.concat(BRAND);}
+
+/* ================= Mon ================= */
+KINDS.brief=function(stage,i,sd){var st=stState(i);st.qs=st.qs||{};
+  stage.innerHTML=head(sd,i)+'<div class="samples" id="bl"></div><div id="bq"></div><div id="sc"></div><div class="row-actions">'+nextBtn()+'</div>';
+  function cards(){$("#bl",stage).innerHTML=BRIEFS.map(function(b){var on=S.brief===b.id;return '<div class="sample'+(on?" ok":"")+'"><h3 style="margin:0 0 6px">'+esc(b.name)+'</h3><p class="note" style="margin:0 0 6px"><b>Client:</b> '+esc(b.client)+'<br><b>Audience:</b> '+esc(b.audience)+'<br><b>Purpose:</b> '+esc(b.purpose)+'<br><b>Tone:</b> '+esc(b.tone)+'<br><b>Size:</b> '+b.size+'</p>'+
+      '<p class="note" style="margin:0 0 8px"><b>Must include:</b> '+ROLES.map(function(r){return esc(b.text[r[0]]);}).join(" \u00b7 ")+'</p><button class="btn sm'+(on?"":" ghost")+'" data-b="'+b.id+'">'+(on?"\u2713 My brief":"Choose this brief")+'</button></div>';}).join("");
+    $$("[data-b]",stage).forEach(function(x){x.onclick=function(){if(S.brief&&S.brief!==x.dataset.b&&S.poster&&!confirm("Switching briefs will reset your poster text. Continue?"))return;if(S.brief!==x.dataset.b){S.poster=null;st.qs={};}S.brief=x.dataset.b;save();cards();qs();};});}
+  function qs(){var b=brief();if(!b){$("#bq",stage).innerHTML='<p class="note">Choose a brief to see the questions.</p>';return;}
+    var others=BRIEFS.filter(function(x){return x!==b;});
+    var Q=[{q:"Who is the client for your poster?",o:[b.client].concat(others.map(function(x){return x.client;})).concat(["A national shoe company"]),a:0},
+      {q:"Who is the audience?",o:[b.audience,"Only teachers","College recruiters","People in another state"],a:0},
+      {q:"What is the main purpose?",o:[b.purpose].concat(others.map(function(x){return x.purpose;})).concat(["Teach the Pen tool"]),a:0},
+      {q:"Which piece of information MUST appear on your poster?",o:[b.text.when,"The designer\u2019s phone number","A coupon code","The weather forecast"],a:0},
+      {q:"What tone should your poster have?",o:[b.tone].concat(others.map(function(x){return x.tone;})).concat(["Scary and dark"]),a:0}].map(function(q,k){var right=q.o[0],rest=q.o.slice(1),pos=(k*2+1)%q.o.length;rest.splice(pos,0,right);return {q:q.q,o:rest,a:pos};});
+    $("#bq",stage).innerHTML='<h3>Questions about your brief</h3><div id="mcb"></div>';
+    mcBlock($("#mcb",stage),Q,st.qs,function(){var ok=Q.filter(function(q,k){return st.qs[k]&&st.qs[k].ok;}).length;record(st,Math.round(ok/Q.length*100),b.name);$("#sc",stage).innerHTML=scoreLine(st);});}
+  cards();qs();$("#sc",stage).innerHTML=scoreLine(st);wireNext(stage);};
+KINDS.anatomy=function(stage,i,sd){var st=stState(i);st.v=st.v||{};
+  var ANS=["Headline","Subhead","Focal point","Event details","Call to action","Client logo / credit"],OPTS=ANS.concat(["Margin","Bleed"]).slice().sort();
+  var svg='<svg viewBox="0 0 360 480" style="max-width:360px;width:100%"><rect width="360" height="480" fill="#14213D"/><text x="180" y="78" text-anchor="middle" font-family="Arial" font-weight="700" font-size="46" fill="#F2B705">HOME OPENER</text>'+
+   '<text x="180" y="110" text-anchor="middle" font-family="Arial" font-size="20" fill="#FFFFFF">Cowboys vs. Hornets</text><circle cx="180" cy="215" r="70" fill="#FA8320"/><path d="M110 215H250M180 145V285" stroke="#14213D" stroke-width="5"/>'+
+   '<text x="180" y="330" text-anchor="middle" font-family="Arial" font-weight="700" font-size="20" fill="#FFFFFF">Friday, Dec 4 \u00b7 7:00 PM</text><text x="180" y="355" text-anchor="middle" font-family="Arial" font-size="16" fill="#FFFFFF">Cowboy Gym \u00b7 Students free</text>'+
+   '<rect x="80" y="380" width="200" height="40" rx="20" fill="#F2B705"/><text x="180" y="406" text-anchor="middle" font-family="Arial" font-weight="700" font-size="16" fill="#14213D">PACK THE GYM!</text><text x="180" y="458" text-anchor="middle" font-family="Arial" font-size="11" fill="#9E9FA3">MCHS ATHLETICS</text>';
+  [[30,62],[52,112],[268,170],[40,340],[300,400],[110,454]].forEach(function(p,k){svg+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="13" fill="#E5007E"/><text x="'+p[0]+'" y="'+(p[1]+5)+'" text-anchor="middle" font-family="Arial" font-weight="700" font-size="14" fill="#fff">'+(k+1)+'</text>';});svg+='</svg>';
+  stage.innerHTML=head(sd,i)+'<div class="grid2"><div class="board" style="background:#fff">'+svg+'</div><div>'+ANS.map(function(a,k){return '<label class="field" data-k="'+k+'"><span>'+(k+1)+'.</span><select><option value="">Choose\u2026</option>'+OPTS.map(function(o){return '<option'+(st.v[k]===o?" selected":"")+'>'+o+'</option>';}).join("")+'</select></label>';}).join("")+'</div></div>'+
+   '<div class="row-actions"><button class="btn" id="chk">Check</button>'+nextBtn()+'</div><div class="fb" id="sfb"></div><div id="sc">'+scoreLine(st)+'</div>';
+  $$(".field select",stage).forEach(function(s){s.onchange=function(){st.v[s.closest(".field").dataset.k]=s.value;save();};});
+  $("#chk",stage).onclick=function(){var r=0;ANS.forEach(function(a,k){var f=$('[data-k="'+k+'"]',stage),v=$("select",f).value,ok=v===a;f.classList.toggle("ok",ok);f.classList.toggle("bad",!!v&&!ok);if(ok)r++;});
+    record(st,Math.round(r/ANS.length*100));$("#sc",stage).innerHTML=scoreLine(st);fb($("#sfb",stage),r===ANS.length?"ok":"info",r===ANS.length?"All six parts named. Your poster needs all of these too.":r+" of 6 correct. Fix the red or blank ones.");};
+  wireNext(stage);};
+var MOOD_WORDS=["Energetic","Bold","Loud","Warm","Friendly","Generous","Elegant","Festive","Calm","Playful","Classic","Modern"];
+KINDS.mood=function(stage,i,sd){var st=stState(i);S.mood=S.mood||{words:[],scheme:"",base:4,hf:"",bf:""};var m=S.mood,b=brief();
+  stage.innerHTML=head(sd,i)+(b?'<p><b>Your brief:</b> '+esc(b.name)+' \u00b7 <i>'+esc(b.tone)+'</i></p>':'<div class="fb show info">Choose a brief in station 1 first.</div>')+
+   '<h3>1. Three mood words</h3><div class="seg" id="mw" style="flex-wrap:wrap"></div><h3>2. Color scheme</h3><div class="ctrl"><label>Scheme <select id="sch"><option value="">Choose\u2026</option>'+Object.keys(SCHEMES).map(function(k){return '<option'+(m.scheme===k?" selected":"")+'>'+k+'</option>';}).join("")+'</select></label>'+
+   '<label>Base hue <select id="bh">'+WHEEL.map(function(w,k){return '<option value="'+k+'"'+(m.base===k?" selected":"")+'>'+w[0]+'</option>';}).join("")+'</select></label></div><div id="pal" style="display:flex;flex-wrap:wrap;gap:4px"></div>'+
+   '<h3>3. Two typefaces</h3><div class="ctrl"><label>Headline font <select id="hf"><option value="">Choose\u2026</option>'+Object.keys(FONT_NAMES).map(function(k){return '<option value="'+k+'"'+(m.hf===k?" selected":"")+'>'+FONT_NAMES[k]+'</option>';}).join("")+'</select></label>'+
+   '<label>Body font <select id="bf"><option value="">Choose\u2026</option>'+Object.keys(FONT_NAMES).map(function(k){return '<option value="'+k+'"'+(m.bf===k?" selected":"")+'>'+FONT_NAMES[k]+'</option>';}).join("")+'</select></label></div><div id="fp" class="board" style="background:#fff;padding:14px"></div>'+
+   '<h3>Checklist</h3><ul class="checklist" id="ck"></ul><div class="row-actions">'+nextBtn()+'</div><div id="sc">'+scoreLine(st)+'</div>';
+  function paint(){$("#mw",stage).innerHTML=MOOD_WORDS.map(function(w){return '<button data-w="'+w+'" aria-pressed="'+(m.words.indexOf(w)>-1)+'">'+w+'</button>';}).join("");
+    $$("#mw button",stage).forEach(function(x){x.onclick=function(){var k=m.words.indexOf(x.dataset.w);if(k>-1)m.words.splice(k,1);else if(m.words.length<3)m.words.push(x.dataset.w);save();paint();};});
+    $("#pal",stage).innerHTML=palette().map(function(c){return chip(c,30);}).join("");
+    var b=brief(),t=b?b.text:{headline:"HEADLINE",sub:"Subhead",when:"Date \u00b7 Time"};
+    $("#fp",stage).innerHTML='<div style="font-family:'+(m.hf?F[m.hf]:"inherit").replace(/"/g,"&quot;")+';font-size:40px;font-weight:700;color:'+(m.scheme?palette()[2]:"#0A0A0A")+'">'+esc(t.headline)+'</div><div style="font-family:'+(m.bf?F[m.bf]:"inherit").replace(/"/g,"&quot;")+';font-size:18px">'+esc(t.sub)+' \u00b7 '+esc(t.when)+'</div>';
+    var it=[["Choose exactly 3 mood words",m.words.length===3],["Choose a color scheme",!!m.scheme],["Choose a headline typeface",!!m.hf],["Choose a different body typeface (or the same one in a lighter style)",!!m.bf]];
+    $("#ck",stage).innerHTML=it.map(function(x){return '<li class="'+(x[1]?"ok":"")+'">'+x[0]+'</li>';}).join("");var n=it.filter(function(x){return x[1];}).length;
+    record(st,Math.round(n/it.length*100),m.words.join(", ")+(m.scheme?" \u00b7 "+m.scheme+" on "+WHEEL[m.base][0]:""));$("#sc",stage).innerHTML=scoreLine(st);}
+  $("#sch",stage).onchange=function(e){m.scheme=e.target.value;save();paint();};$("#bh",stage).onchange=function(e){m.base=+e.target.value;save();paint();};
+  $("#hf",stage).onchange=function(e){m.hf=e.target.value;save();paint();};$("#bf",stage).onchange=function(e){m.bf=e.target.value;save();paint();};
+  paint();wireNext(stage);};
+
+/* ================= Tue ================= */
+KINDS.thirds=function(stage,i,sd){var st=stState(i);st.f=st.f||{x:40,y:40};st.bars=st.bars||[{x:30,y:40},{x:75,y:95},{x:50,y:120},{x:20,y:190}];
+  stage.innerHTML=head(sd,i)+'<div class="grid2"><div><h3 style="margin-top:0">A. Rule of thirds</h3><p class="note">Drag the yellow focal point onto any spot where two thirds lines cross.</p><div class="board" style="background:#fff;max-width:300px"><svg id="t1" viewBox="0 0 240 320" style="touch-action:none"></svg></div></div>'+
+   '<div><h3 style="margin-top:0">B. Align &amp; distribute</h3><p class="note">Use the buttons (or drag) so all four text bars share a left edge with <b>equal</b> space between them.</p><div class="board" style="background:#fff;max-width:300px"><svg id="t2" viewBox="0 0 240 320" style="touch-action:none"></svg></div>'+
+   '<div class="row-actions"><button class="btn sm ghost" id="al">Align left edges</button><button class="btn sm ghost" id="ac">Align centers</button><button class="btn sm ghost" id="dv">Distribute vertically</button></div></div></div>'+
+   '<h3>Checklist</h3><ul class="checklist" id="ck"></ul><div class="row-actions">'+nextBtn()+'</div><div id="sc">'+scoreLine(st)+'</div>';
+  var W=[140,100,120,80],drag=null;
+  function draw(){var g='';[80,160].forEach(function(x){g+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="320" stroke="#ccc" stroke-dasharray="4 3"/>';});[107,213].forEach(function(y){g+='<line x1="0" y1="'+y+'" x2="240" y2="'+y+'" stroke="#ccc" stroke-dasharray="4 3"/>';});
+    $("#t1",stage).innerHTML='<rect width="240" height="320" fill="#14213D"/>'+g+'<circle id="fp" cx="'+st.f.x+'" cy="'+st.f.y+'" r="22" fill="#F2B705" style="cursor:move"/>';
+    $("#t2",stage).innerHTML='<rect width="240" height="320" fill="#fff"/>'+st.bars.map(function(b,k){return '<rect data-b="'+k+'" x="'+b.x+'" y="'+b.y+'" width="'+W[k]+'" height="'+(k?14:26)+'" rx="2" fill="'+(k?"#9E9FA3":"#8A0635")+'" style="cursor:move"/>';}).join("");
+    checks();}
+  function pt(svg,e){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+  ["t1","t2"].forEach(function(id){var svg=$("#"+id,stage);
+    svg.addEventListener("pointerdown",function(e){var t=e.target;if(id==="t1"&&t.id!=="fp")return;if(id==="t2"&&!t.hasAttribute("data-b"))return;e.preventDefault();svg.setPointerCapture(e.pointerId);var q=pt(svg,e);
+      drag={id:id,k:id==="t2"?+t.getAttribute("data-b"):null,sx:q.x,sy:q.y,o:id==="t1"?{x:st.f.x,y:st.f.y}:{x:st.bars[+t.getAttribute("data-b")].x,y:st.bars[+t.getAttribute("data-b")].y}};});
+    svg.addEventListener("pointermove",function(e){if(!drag||drag.id!==id)return;var q=pt(svg,e),o=id==="t1"?st.f:st.bars[drag.k];o.x=Math.round(drag.o.x+q.x-drag.sx);o.y=Math.round(drag.o.y+q.y-drag.sy);draw();});
+    svg.addEventListener("pointerup",function(){if(drag){drag=null;save();}});});
+  $("#al",stage).onclick=function(){var m=Math.min.apply(null,st.bars.map(function(b){return b.x;}));st.bars.forEach(function(b){b.x=m;});save();draw();};
+  $("#ac",stage).onclick=function(){st.bars.forEach(function(b,k){b.x=120-W[k]/2;});save();draw();};
+  $("#dv",stage).onclick=function(){var idx=st.bars.map(function(b,k){return k;}).sort(function(a,b){return st.bars[a].y-st.bars[b].y;}),top=st.bars[idx[0]].y,bot=st.bars[idx[3]].y;idx.forEach(function(k,n){st.bars[k].y=Math.round(top+(bot-top)*n/3);});save();draw();};
+  function checks(){var near=[80,160].some(function(x){return Math.abs(st.f.x-x)<=10;})&&[107,213].some(function(y){return Math.abs(st.f.y-y)<=10;});
+    var xs=st.bars.map(function(b){return b.x;}),left=Math.max.apply(null,xs)-Math.min.apply(null,xs)<=2;
+    var ys=st.bars.map(function(b){return b.y;}).sort(function(a,b){return a-b;}),gaps=[ys[1]-ys[0],ys[2]-ys[1],ys[3]-ys[2]],even=Math.max.apply(null,gaps)-Math.min.apply(null,gaps)<=3&&gaps[0]>16;
+    var inside=st.bars.every(function(b,k){return b.x>=8&&b.y>=8&&b.x+W[k]<=232&&b.y+26<=312;});
+    var it=[["Focal point sits on a thirds intersection",near],["All four bars share the same left edge",left],["The spaces between the bars are equal (and they don&rsquo;t overlap)",even],["All bars stay inside the frame",inside]];
+    $("#ck",stage).innerHTML=it.map(function(x){return '<li class="'+(x[1]?"ok":"")+'">'+x[0]+'</li>';}).join("");var n=it.filter(function(x){return x[1];}).length;record(st,Math.round(n/it.length*100));$("#sc",stage).innerHTML=scoreLine(st);}
+  draw();wireNext(stage);};
+var TB=[["H","Headline","#8A0635",100,28],["I","Focal image","#9E9FA3",84,70],["N","Info","#14213D",90,40],["C","Call to action","#F2B705",70,18]];
+KINDS.thumbs=function(stage,i,sd){var st=stState(i);st.t=st.t||[0,1,2].map(function(){return TB.map(function(b,k){return {x:10+k*6,y:10+k*6,s:1};});});var sel=null;
+  stage.innerHTML=head(sd,i)+'<div style="display:flex;gap:14px;flex-wrap:wrap" id="tw"></div><div class="row-actions"><span class="note">Selected block size:</span><button class="btn sm ghost" id="sm">\u2212 Smaller</button><button class="btn sm ghost" id="lg">+ Bigger</button></div>'+
+   '<h3>Checklist</h3><ul class="checklist" id="ck"></ul><div class="row-actions">'+nextBtn()+'</div><div id="sc">'+scoreLine(st)+'</div>';
+  var drag=null;
+  function box(t,k){var b=TB[k],p=st.t[t][k];return {x:p.x,y:p.y,w:b[3]*p.s,h:b[4]*p.s};}
+  function draw(){$("#tw",stage).innerHTML=[0,1,2].map(function(t){return '<div><div class="board" style="background:#fff;width:250px"><svg data-t="'+t+'" viewBox="0 0 120 160" style="touch-action:none"><rect width="120" height="160" fill="#fff"/><rect x="6" y="6" width="108" height="148" fill="none" stroke="#1F7AE0" stroke-dasharray="3 2" stroke-width=".6"/>'+
+      TB.map(function(b,k){var r=box(t,k),on=sel&&sel.t===t&&sel.k===k;return '<g data-k="'+k+'" style="cursor:move"><rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" fill="'+b[2]+'" stroke="'+(on?"#1F7AE0":"none")+'" stroke-width="1.5"/><text x="'+(r.x+r.w/2)+'" y="'+(r.y+r.h/2+3)+'" text-anchor="middle" font-family="Arial" font-size="7" font-weight="700" fill="'+(k===3?"#000":"#fff")+'">'+b[1]+'</text></g>';}).join("")+
+      '</svg></div><label style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="radio" name="fav" value="'+t+'"'+(st.fav===t?" checked":"")+'> My favorite: thumbnail '+(t+1)+'</label></div>';}).join("");
+    $$("#tw svg",stage).forEach(function(svg){var t=+svg.dataset.t;
+      svg.addEventListener("pointerdown",function(e){var g=e.target.closest&&e.target.closest("[data-k]");if(!g)return;e.preventDefault();svg.setPointerCapture(e.pointerId);var k=+g.dataset.k,q=pt(svg,e);sel={t:t,k:k};drag={t:t,k:k,sx:q.x,sy:q.y,ox:st.t[t][k].x,oy:st.t[t][k].y,svg:svg};});
+      svg.addEventListener("pointermove",function(e){if(!drag||drag.t!==t)return;var q=pt(svg,e),p=st.t[t][drag.k];p.x=Math.round(drag.ox+q.x-drag.sx);p.y=Math.round(drag.oy+q.y-drag.sy);svg.querySelector('[data-k="'+drag.k+'"] rect').setAttribute("x",p.x);svg.querySelector('[data-k="'+drag.k+'"] rect').setAttribute("y",p.y);var r=box(t,drag.k),tx=svg.querySelector('[data-k="'+drag.k+'"] text');tx.setAttribute("x",r.x+r.w/2);tx.setAttribute("y",r.y+r.h/2+3);});
+      svg.addEventListener("pointerup",function(){if(drag){drag=null;save();draw();}});});
+    $$("input[name=fav]",stage).forEach(function(r){r.onchange=function(){st.fav=+r.value;S.thumbFav=st.t[st.fav];save();checks();};});checks();}
+  function pt(svg,e){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+  function size(d){if(!sel)return;var p=st.t[sel.t][sel.k];p.s=Math.max(.6,Math.min(1.5,Math.round((p.s+d)*10)/10));save();draw();}
+  $("#sm",stage).onclick=function(){size(-.1);};$("#lg",stage).onclick=function(){size(.1);};
+  function inside(t){return TB.every(function(b,k){var r=box(t,k);return r.x>=6&&r.y>=6&&r.x+r.w<=114&&r.y+r.h<=154;});}
+  function noOverlap(t){for(var a=0;a<4;a++)for(var c=a+1;c<4;c++){var A=box(t,a),B=box(t,c);if(A.x<B.x+B.w-1&&B.x<A.x+A.w-1&&A.y<B.y+B.h-1&&B.y<A.y+A.h-1)return false;}return true;}
+  function differ(a,b){return TB.some(function(x,k){var A=box(a,k),B=box(b,k);return Math.hypot(A.x+A.w/2-B.x-B.w/2,A.y+A.h/2-B.y-B.h/2)>25;});}
+  function checks(){var it=[0,1,2].map(function(t){return ["Thumbnail "+(t+1)+": all four blocks inside the margin, none overlapping",inside(t)&&noOverlap(t)];});
+    it.push(["The three thumbnails use clearly different layouts",differ(0,1)&&differ(1,2)&&differ(0,2)],["Pick your favorite (it becomes the start of your poster)",st.fav!=null]);
+    $("#ck",stage).innerHTML=it.map(function(x){return '<li class="'+(x[1]?"ok":"")+'">'+x[0]+'</li>';}).join("");var n=it.filter(function(x){return x[1];}).length;
+    if(st.fav!=null)S.thumbFav=st.t[st.fav].map(function(p,k){var r=box(st.fav,k);return {x:r.x,y:r.y,w:r.w,h:r.h};});
+    record(st,Math.round(n/it.length*100),st.fav!=null?"favorite: #"+(st.fav+1):"");$("#sc",stage).innerHTML=scoreLine(st);}
+  draw();wireNext(stage);};
+
+/* ================= Poster editor (Wed–Fri) ================= */
+var PW=360,PH=480,PM=18;
+function circ(cx,cy,r){return "M"+(cx-r)+" "+cy+" A"+r+" "+r+" 0 1 0 "+(cx+r)+" "+cy+" A"+r+" "+r+" 0 1 0 "+(cx-r)+" "+cy+" Z";}
+function rr(x,y,w,h){return "M"+x+" "+y+"H"+(x+w)+"V"+(y+h)+"H"+x+"Z";}
+function starD(cx,cy,R,n,ir){var s="";for(var j=0;j<n*2;j++){var a=-Math.PI/2+j*Math.PI/n,r=j%2?R*(ir||.45):R;s+=(j?"L":"M")+(cx+r*Math.cos(a)).toFixed(1)+" "+(cy+r*Math.sin(a)).toFixed(1);}return s+"Z";}
+function bar(cx,cy,len,th,ang){var a=ang*Math.PI/180,c=Math.cos(a),s=Math.sin(a),pts=[[-len/2,-th/2],[len/2,-th/2],[len/2,th/2],[-len/2,th/2]].map(function(p){return (cx+p[0]*c-p[1]*s).toFixed(1)+" "+(cy+p[0]*s+p[1]*c).toFixed(1);});return "M"+pts.join("L")+"Z";}
+var ICONS={star:{n:"Star",d:starD(50,52,48,5),r:"nonzero"},ball:{n:"Basketball",d:circ(50,50,46)+rr(47,4,6,92)+rr(4,47,92,6),r:"evenodd"},gift:{n:"Gift",d:rr(12,40,76,52)+rr(8,26,84,16)+rr(45,26,10,66)+circ(38,18,10)+circ(62,18,10),r:"evenodd"},
+  music:{n:"Music note",d:circ(32,78,14)+circ(72,68,14)+rr(42,22,4,56)+rr(82,12,4,56)+"M42 22L86 12L86 24L42 34Z",r:"nonzero"},
+  snow:{n:"Snowflake",d:bar(50,50,92,9,90)+bar(50,50,92,9,30)+bar(50,50,92,9,150)+circ(50,50,12),r:"nonzero"},
+  shoe:{n:"Horseshoe",d:"M20 12 L36 12 L36 58 A14 14 0 0 0 64 58 L64 12 L80 12 L80 58 A30 30 0 0 1 20 58 Z",r:"nonzero"}};
+function elD(e){if(e.type==="rect")return rr(e.x,e.y,e.w,e.h);if(e.type==="ellipse"){var rx=e.w/2,ry=e.h/2,cx=e.x+rx,cy=e.y+ry;return "M"+(cx-rx)+" "+cy+" A"+rx+" "+ry+" 0 1 0 "+(cx+rx)+" "+cy+" A"+rx+" "+ry+" 0 1 0 "+(cx-rx)+" "+cy+" Z";}
+  if(e.type==="tri")return "M"+(e.x+e.w/2)+" "+e.y+"L"+(e.x+e.w)+" "+(e.y+e.h)+"L"+e.x+" "+(e.y+e.h)+"Z";if(e.type==="starshape")return starD(e.x+e.w/2,e.y+e.h/2+e.h*0.04,Math.min(e.w,e.h)/2,5);return "";}
+function initPoster(){var b=brief(),m=S.mood||{},hf=m.hf||"sans",bf=m.bf||"sans",pal=palette(),main=m.scheme?pal[2]:"#8A0635",dark=m.scheme?pal[4]:"#14213D";
+  var f=S.thumbFav||[{x:10,y:10,w:100,h:28},{x:18,y:44,w:84,h:70},{x:15,y:118,w:90,h:24},{x:25,y:146,w:70,h:10}],k=3;
+  var H=f[0],I=f[1],N=f[2],C=f[3],t=b.text,cx=function(r){return r.x*k+r.w*k/2;};
+  var els=[{type:"rect",x:I.x*k,y:I.y*k,w:I.w*k,h:I.h*k,fill:main,stroke:null,sw:0,focal:true},
+    {type:"icon",icon:b.icon,x:I.x*k+I.w*k/2-50,y:I.y*k+I.h*k/2-50,w:100,h:100,fill:"#FFFFFF"},
+    {type:"text",role:"headline",text:t.headline,font:hf,size:40,bold:true,track:0,align:"center",color:dark,x:cx(H),y:H.y*k+44},
+    {type:"text",role:"sub",text:t.sub,font:bf,size:18,bold:false,track:0,align:"center",color:"#0A0A0A",x:cx(H),y:H.y*k+70},
+    {type:"text",role:"when",text:t.when,font:bf,size:18,bold:true,track:0,align:"center",color:"#0A0A0A",x:cx(N),y:N.y*k+18},
+    {type:"text",role:"where",text:t.where,font:bf,size:14,bold:false,track:0,align:"center",color:"#0A0A0A",x:cx(N),y:N.y*k+38},
+    {type:"text",role:"details",text:t.details,font:bf,size:12,bold:false,track:0,align:"center",color:"#0A0A0A",x:cx(N),y:N.y*k+56},
+    {type:"text",role:"cta",text:t.cta,font:bf,size:16,bold:true,track:0,align:"center",color:main,x:cx(C),y:C.y*k+22}];
+  S.poster={bg:"#FFFFFF",els:els,squint:false,did:false};save();}
+function anchorOf(a){return a==="center"?"middle":(a==="right"?"end":"start");}
+function posterSVG(P,opt){opt=opt||{};var h='<rect width="'+PW+'" height="'+PH+'" fill="'+P.bg+'"/>';
+  P.els.forEach(function(e,k){var a=' data-e="'+k+'"';
+    if(e.type==="text")h+='<text'+a+' x="'+e.x+'" y="'+e.y+'" text-anchor="'+anchorOf(e.align)+'" font-family="'+F[e.font].replace(/"/g,"&apos;")+'" font-weight="'+(e.bold?700:400)+'" font-size="'+e.size+'" letter-spacing="'+(e.track/1000*e.size).toFixed(2)+'" fill="'+e.color+'">'+esc(e.text)+'</text>';
+    else if(e.type==="icon")h+='<path'+a+' d="'+ICONS[e.icon].d+'" fill-rule="'+ICONS[e.icon].r+'" fill="'+e.fill+'" transform="translate('+e.x+' '+e.y+') scale('+(e.w/100)+' '+(e.h/100)+')"/>';
+    else h+='<path'+a+' d="'+elD(e)+'" fill="'+(e.fill||"none")+'" stroke="'+(e.stroke||"none")+'" stroke-width="'+(e.sw||0)+'"/>';});
+  return h;}
+function boxes(svg,P){return P.els.map(function(e,k){if(e.type==="text"){var el=svg.querySelector('[data-e="'+k+'"]');var b=el?el.getBBox():{x:e.x,y:e.y,width:0,height:0};return {x:b.x,y:b.y,w:b.width,h:b.height};}return {x:e.x,y:e.y,w:e.w,h:e.h};});}
+function behind(P,bx,k){var cx=bx[k].x+bx[k].w/2,cy=bx[k].y+bx[k].h/2,col=P.bg;for(var j=0;j<k;j++){var e=P.els[j];if(e.type==="text"||e.type==="icon")continue;var b=bx[j];if(cx>=b.x&&cx<=b.x+b.w&&cy>=b.y&&cy<=b.y+b.h&&e.fill)col=e.fill;}return col;}
+function posterChecks(svg,P,level){var bx=boxes(svg,P),T=P.els.map(function(e,k){return k;}).filter(function(k){return P.els[k].type==="text";}),pal=palette();
+  var role=function(r){return P.els.filter(function(e){return e.role===r;})[0];};
+  var reqOk=ROLES.every(function(r){var e=role(r[0]);return e&&e.text.trim().length>0;});
+  var inside=bx.every(function(b,k){var e=P.els[k];if(e.focal&&e.type==="rect")return true;return b.x>=PM-1&&b.y>=PM-1&&b.x+b.w<=PW-PM+1&&b.y+b.h<=PH-PM+1;});
+  var visuals=P.els.filter(function(e){return e.type!=="text";}),bigVis=Math.max.apply(null,[0].concat(visuals.map(function(e){return e.w*e.h;})));
+  var overlap=false;for(var a=0;a<T.length;a++)for(var c=a+1;c<T.length;c++){var A=bx[T[a]],B=bx[T[c]];if(A.x<B.x+B.w-2&&B.x<A.x+A.w-2&&A.y<B.y+B.h-2&&B.y<A.y+A.h-2)overlap=true;}
+  var items=[["All 6 pieces of required text are on the poster",reqOk],["Everything important sits inside the safe margin",inside],["There is a focal visual (shape or icon)",visuals.length>0],["No text overlaps other text",!overlap]];
+  if(level==="refine"||level==="final"){var sizes=T.map(function(k){return P.els[k].size;}),fonts=new Set(T.map(function(k){return P.els[k].font;})),hd=role("headline");
+    var readable=T.every(function(k){var e=P.els[k];return contrast(e.color,behind(P,bx,k))>=(e.size>=24||(e.size>=19&&e.bold)?3:4.5);});
+    var allowed=function(c){return !c||pal.indexOf(c.toUpperCase())>-1;};
+    var palOk=allowed(P.bg)&&P.els.every(function(e){return e.type==="text"?allowed(e.color):allowed(e.fill)&&(!e.stroke||allowed(e.stroke));});
+    items.push(["The headline is the largest text",hd&&hd.size>Math.max.apply(null,T.filter(function(k){return P.els[k]!==hd;}).map(function(k){return P.els[k].size;}))],
+      ["At least 3 different type sizes",new Set(sizes).size>=3],["No more than 2 typefaces",fonts.size<=2],["Every line of text is readable (4.5:1 small, 3:1 large)",readable],
+      ["Every color comes from your mood board scheme or the school colors",palOk],["The focal visual is big (at least 10% of the poster)",bigVis>=PW*PH*0.10]);}
+  if(level==="final"){var cta=role("cta"),det=role("details");
+    items.push(["The call to action stands out (bold or a different color than the details)",cta&&(cta.bold||cta.color!==det.color)],["Smallest text is at least 11 pt",Math.min.apply(null,T.map(function(k){return P.els[k].size;}))>=11],["I did the squint test: the headline reads first",!!P.did]);}
+  return items;}
+KINDS.poster=function(stage,i,sd){var st=stState(i);
+  if(!brief()){stage.innerHTML=head(sd,i)+'<div class="fb show info">Choose your client brief first (Monday, station 1).</div>';return;}
+  if(!S.poster)initPoster();var P=S.poster,sel=-1,drag=null;
+  stage.innerHTML=head(sd,i)+'<div class="poster" style="display:grid;grid-template-columns:minmax(0,400px) 1fr;gap:14px;align-items:start"><div><div class="row-actions" style="margin:0 0 6px" id="addbar"></div>'+
+   '<div class="board" style="background:#d9d9d9"><svg id="ps" viewBox="0 0 '+PW+' '+PH+'" style="touch-action:none"></svg></div><label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="sq"> Squint view (blur to test hierarchy)</label></div>'+
+   '<div><div class="pnl"><h4 id="ptitle">Properties</h4><div class="bd" id="pp"></div></div><div class="pnl" style="margin-top:10px"><h4>Background</h4><div class="bd"><div class="swatches" id="bgs"></div></div></div>'+
+   '<h3>'+({rough:"Rough",refine:"Refine",final:"Final"})[sd.level]+' checklist</h3><ul class="checklist" id="ck"></ul>'+(sd.level==="final"?'<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="did"'+(P.did?" checked":"")+'> I did the squint test and the headline reads first.</label>':'')+'</div></div>'+
+   '<div class="row-actions">'+nextBtn()+'</div><div id="sc">'+scoreLine(st)+'</div>';
+  var svg=$("#ps",stage);
+  $("#addbar",stage).innerHTML='<button class="btn sm ghost" data-add="rect">+ Rectangle</button><button class="btn sm ghost" data-add="ellipse">+ Circle</button><button class="btn sm ghost" data-add="tri">+ Triangle</button><button class="btn sm ghost" data-add="starshape">+ Star</button><select id="ic" class="btn sm ghost" style="padding:4px"><option value="">+ Icon\u2026</option>'+Object.keys(ICONS).map(function(k){return '<option value="'+k+'">'+ICONS[k].n+'</option>';}).join("")+'</select>';
+  function pal(){return palette();}
+  $$("[data-add]",stage).forEach(function(b){b.onclick=function(){P.els.splice(1,0,{type:b.dataset.add,x:130,y:180,w:100,h:100,fill:pal()[1],stroke:null,sw:0});sel=1;save();draw();};});
+  $("#ic",stage).onchange=function(e){if(!e.target.value)return;P.els.push({type:"icon",icon:e.target.value,x:140,y:190,w:80,h:80,fill:pal()[2]});sel=P.els.length-1;e.target.value="";save();draw();};
+  $("#bgs",stage).innerHTML=pal().map(function(c){return '<button data-bg="'+c+'" style="background:'+c+'" aria-pressed="'+(P.bg===c)+'" title="'+c+'"></button>';}).join("");
+  $$("#bgs button",stage).forEach(function(b){b.onclick=function(){P.bg=b.dataset.bg;$$("#bgs button",stage).forEach(function(x){x.setAttribute("aria-pressed",x===b);});save();draw();};});
+  $("#sq",stage).onchange=function(e){svg.style.filter=e.target.checked?"blur(5px)":"";};
+  if($("#did",stage))$("#did",stage).onchange=function(e){P.did=e.target.checked;save();draw();};
+  function pt(e){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+  function draw(){var h=posterSVG(P)+'<rect x="'+PM+'" y="'+PM+'" width="'+(PW-2*PM)+'" height="'+(PH-2*PM)+'" fill="none" stroke="#1F7AE0" stroke-dasharray="5 4" opacity=".55" pointer-events="none"/>';svg.innerHTML=h;
+    var bx=boxes(svg,P);if(sel>-1&&P.els[sel]){var b=bx[sel];svg.insertAdjacentHTML("beforeend",'<rect x="'+(b.x-2)+'" y="'+(b.y-2)+'" width="'+(b.w+4)+'" height="'+(b.h+4)+'" fill="none" stroke="#1F7AE0" stroke-width="1.5" pointer-events="none"/>'+
+      (P.els[sel].type!=="text"?'<rect data-h="1" x="'+(b.x+b.w-5)+'" y="'+(b.y+b.h-5)+'" width="10" height="10" fill="#fff" stroke="#1F7AE0" stroke-width="2" style="cursor:nwse-resize"/>':''));}
+    panel();checks();}
+  function swatchRow(cur,attr){return '<div class="swatches">'+pal().map(function(c){return '<button data-'+attr+'="'+c+'" aria-pressed="'+(cur===c)+'" title="'+c+'" style="background:'+c+'"></button>';}).join("")+'</div>';}
+  function panel(){var e=P.els[sel],pp=$("#pp",stage);if(!e){$("#ptitle",stage).textContent="Properties";pp.innerHTML='<span class="note">Click anything on the poster to select it. Drag to move. Arrow keys nudge (Shift = 10).</span>';return;}
+    if(e.type==="text"){$("#ptitle",stage).textContent="Text \u00b7 "+(ROLES.filter(function(r){return r[0]===e.role;})[0]||["","Text"])[1];
+      pp.innerHTML='<label>Words<input type="text" id="tx" value="'+esc(e.text)+'" style="padding:5px;border:1px solid #aaa;border-radius:4px"></label><label>Typeface<select id="tf">'+Object.keys(FONT_NAMES).map(function(k){return '<option value="'+k+'"'+(e.font===k?" selected":"")+'>'+FONT_NAMES[k]+'</option>';}).join("")+'</select></label>'+
+        '<div style="display:flex;gap:10px"><label>Size<input type="number" id="ts" min="8" max="120" value="'+e.size+'" style="width:70px"></label><label>Tracking<input type="number" id="tt" step="10" min="-100" max="500" value="'+e.track+'" style="width:80px"></label></div>'+
+        '<label style="flex-direction:row;gap:6px;align-items:center"><input type="checkbox" id="tb"'+(e.bold?" checked":"")+'> Bold</label><div>Align <div class="seg" id="ta">'+["left","center","right"].map(function(a){return '<button data-a="'+a+'" aria-pressed="'+(e.align===a)+'">'+a+'</button>';}).join("")+'</div></div>'+
+        '<div>Color'+swatchRow(e.color,"tc")+'</div><button class="btn sm ghost" id="cen">Center on poster</button>';
+      $("#tx",stage).oninput=function(x){e.text=x.target.value;save();draw();};$("#tf",stage).onchange=function(x){e.font=x.target.value;save();draw();};
+      $("#ts",stage).oninput=function(x){var v=+x.target.value;if(v>=8&&v<=120){e.size=v;save();svg.innerHTML="";draw();}};$("#tt",stage).oninput=function(x){e.track=+x.target.value||0;save();draw();};
+      $("#tb",stage).onchange=function(x){e.bold=x.target.checked;save();draw();};
+      $$("#ta button",stage).forEach(function(bn){bn.onclick=function(){var b=boxes(svg,P)[sel];e.align=bn.dataset.a;e.x=e.align==="left"?b.x:(e.align==="center"?b.x+b.w/2:b.x+b.w);save();draw();};});
+      $$("[data-tc]",stage).forEach(function(bn){bn.onclick=function(){e.color=bn.dataset.tc;save();draw();};});$("#cen",stage).onclick=function(){e.align="center";e.x=PW/2;save();draw();};}
+    else{$("#ptitle",stage).textContent=e.type==="icon"?"Icon \u00b7 "+ICONS[e.icon].n:"Shape";
+      pp.innerHTML='<div>Fill'+swatchRow(e.fill,"sf")+'</div>'+(e.type!=="icon"?'<div>Stroke'+swatchRow(e.stroke,"ss")+'<button class="btn sm ghost" id="ns">No stroke</button></div><label>Stroke weight<input type="number" id="sw" min="0" max="20" value="'+(e.sw||0)+'" style="width:70px"></label>':'')+
+        '<div style="display:flex;gap:10px"><label>W<input type="number" id="w" value="'+Math.round(e.w)+'" style="width:70px"></label><label>H<input type="number" id="h" value="'+Math.round(e.h)+'" style="width:70px"></label></div>'+
+        '<div class="row-actions" style="margin:0"><button class="btn sm ghost" id="fr">Bring to front</button><button class="btn sm ghost" id="bk">Send to back</button><button class="btn sm ghost" id="dl">Delete</button></div>';
+      $$("[data-sf]",stage).forEach(function(bn){bn.onclick=function(){e.fill=bn.dataset.sf;save();draw();};});$$("[data-ss]",stage).forEach(function(bn){bn.onclick=function(){e.stroke=bn.dataset.ss;if(!e.sw)e.sw=3;save();draw();};});
+      if($("#ns",stage))$("#ns",stage).onclick=function(){e.stroke=null;e.sw=0;save();draw();};if($("#sw",stage))$("#sw",stage).oninput=function(x){e.sw=+x.target.value;save();draw();};
+      $("#w",stage).oninput=function(x){e.w=Math.max(10,+x.target.value);save();draw();};$("#h",stage).oninput=function(x){e.h=Math.max(10,+x.target.value);save();draw();};
+      $("#fr",stage).onclick=function(){P.els.splice(sel,1);P.els.push(e);sel=P.els.length-1;save();draw();};$("#bk",stage).onclick=function(){P.els.splice(sel,1);P.els.unshift(e);sel=0;save();draw();};
+      $("#dl",stage).onclick=function(){P.els.splice(sel,1);sel=-1;save();draw();};}}
+  svg.addEventListener("pointerdown",function(e){var q=pt(e);if(e.target.getAttribute&&e.target.getAttribute("data-h")){e.preventDefault();svg.setPointerCapture(e.pointerId);var el=P.els[sel];drag={rs:true,sx:q.x,sy:q.y,ow:el.w,oh:el.h};return;}
+    var t=e.target.closest&&e.target.closest("[data-e]");if(!t){sel=-1;draw();return;}e.preventDefault();svg.setPointerCapture(e.pointerId);sel=+t.getAttribute("data-e");var el=P.els[sel];drag={sx:q.x,sy:q.y,ox:el.x,oy:el.y};draw();});
+  svg.addEventListener("pointermove",function(e){if(!drag||sel<0)return;var q=pt(e),el=P.els[sel];if(drag.rs){el.w=Math.max(10,Math.round(drag.ow+q.x-drag.sx));el.h=el.type==="icon"?el.w:Math.max(10,Math.round(drag.oh+q.y-drag.sy));}else{el.x=Math.round(drag.ox+q.x-drag.sx);el.y=Math.round(drag.oy+q.y-drag.sy);}draw();});
+  svg.addEventListener("pointerup",function(){if(drag){drag=null;save();}});
+  activeKey=function(e){if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||"")||sel<0)return;var el=P.els[sel],s=e.shiftKey?10:1;if(e.key==="ArrowLeft")el.x-=s;else if(e.key==="ArrowRight")el.x+=s;else if(e.key==="ArrowUp")el.y-=s;else if(e.key==="ArrowDown")el.y+=s;else return;e.preventDefault();save();draw();};
+  function checks(){var it=posterChecks(svg,P,sd.level);$("#ck",stage).innerHTML=it.map(function(x){return '<li class="'+(x[1]?"ok":"")+'">'+x[0]+'</li>';}).join("");var n=it.filter(function(x){return x[1];}).length;
+    st.checks++;var pct=Math.round(n/it.length*100);st.best=pct;if(pct===100)st.passed=true;st.note=n+"/"+it.length+" checklist";save();renderNav();$("#sc",stage).innerHTML=scoreLine(st);}
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){draw();});draw();wireNext(stage);};
+
+/* ================= Thu: critique ================= */
+var CRIT=[["The headline is too small to read first",1],["Some text has low contrast with the background",1],["Text runs past the safe margin",1],["Too many different typefaces",1],["There is no call to action",0],["The date is missing",0],["There is no focal visual",0],["The colors are out of gamut",0]];
+KINDS.critique=function(stage,i,sd){var st=stState(i);st.v=st.v||{};
+  var svg='<svg viewBox="0 0 360 480" style="max-width:320px;width:100%"><rect width="360" height="480" fill="#FFFFFF"/><text x="30" y="60" font-family="Georgia,serif" font-size="20" fill="#0A0A0A">Holiday Toy Drive</text>'+
+   '<circle cx="180" cy="190" r="80" fill="#2E9E3E"/><path d="'+ICONS.gift.d+'" fill-rule="evenodd" fill="#E01E1E" transform="translate(130 140) scale(1)"/>'+
+   '<text x="180" y="310" text-anchor="middle" font-family="Impact,Arial" font-size="30" fill="#0A0A0A">NOV 30 \u2013 DEC 11</text><text x="180" y="345" text-anchor="middle" font-family="cursive" font-size="20" fill="#C9C9C9">Drop boxes: front office &amp; library</text>'+
+   '<text x="-10" y="395" font-family="Courier New,monospace" font-size="16" fill="#0A0A0A">New, unwrapped toys for ages 2\u201312 \u2014 thank you!</text><text x="180" y="440" text-anchor="middle" font-family="Arial" font-weight="700" font-size="18" fill="#8A0635">Give a gift. Make a holiday.</text></svg>';
+  stage.innerHTML=head(sd,i)+'<div class="grid2"><div class="board" style="background:#fff">'+svg+'</div><div id="cl"></div></div><div class="row-actions"><button class="btn" id="chk">Check my critique</button>'+nextBtn()+'</div><div class="fb" id="sfb"></div><div id="sc">'+scoreLine(st)+'</div>';
+  function draw(){$("#cl",stage).innerHTML=CRIT.map(function(c,k){return '<label style="display:flex;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer"><input type="checkbox" data-k="'+k+'"'+(st.v[k]?" checked":"")+'> '+esc(c[0])+'</label>';}).join("");
+    $$("#cl input",stage).forEach(function(x){x.onchange=function(){st.v[x.dataset.k]=x.checked;save();};});}
+  $("#chk",stage).onclick=function(){var right=CRIT.filter(function(c,k){return !!st.v[k]===!!c[1];}).length,picked=CRIT.filter(function(c,k){return st.v[k];}).length;
+    record(st,Math.round(right/CRIT.length*100));$("#sc",stage).innerHTML=scoreLine(st);
+    fb($("#sfb",stage),right===CRIT.length?"ok":"info",right===CRIT.length?"Spot on. A specific critique would be: \u201cMake the headline the biggest, boldest text, raise the contrast on the drop-box line, pull the details line inside the margin, and cut down to two typefaces.\u201d":right+" of 8 decisions are right ("+picked+" selected). Look again: is that really missing, or just hard to see?");};
+  draw();wireNext(stage);};
+
+/* ================= Fri ================= */
+function lastFirst(){var parts=(S.name||"").trim().split(/\s+/);if(parts.length<2)return null;var last=parts[parts.length-1].replace(/[^A-Za-z\-]/g,""),first=parts[0].replace(/[^A-Za-z]/g,"");if(!last||!first)return null;return {last:last.charAt(0).toUpperCase()+last.slice(1),fi:first.charAt(0).toUpperCase()};}
+function renderPoster(cv){var x=cv.getContext("2d"),P=S.poster,sc=cv.width/PW;x.setTransform(sc,0,0,sc,0,0);x.fillStyle=P.bg;x.fillRect(0,0,PW,PH);
+  P.els.forEach(function(e){if(e.type==="text"){x.font=(e.bold?"700 ":"400 ")+e.size+"px "+F[e.font];x.fillStyle=e.color;x.textAlign=e.align;x.textBaseline="alphabetic";try{x.letterSpacing=(e.track/1000*e.size)+"px";}catch(_){}x.fillText(e.text,e.x,e.y);try{x.letterSpacing="0px";}catch(_){}}
+    else if(e.type==="icon"){x.save();x.translate(e.x,e.y);x.scale(e.w/100,e.h/100);x.fillStyle=e.fill;x.fill(new Path2D(ICONS[e.icon].d),ICONS[e.icon].r);x.restore();}
+    else{var p=new Path2D(elD(e));if(e.fill){x.fillStyle=e.fill;x.fill(p);}if(e.stroke&&e.sw){x.strokeStyle=e.stroke;x.lineWidth=e.sw;x.stroke(p);}}});}
+KINDS.export=function(stage,i,sd){var st=stState(i),lf=lastFirst();if(!S.poster){stage.innerHTML=head(sd,i)+'<div class="fb show info">Build your poster first (Wednesday).</div>';return;}
+  stage.innerHTML=head(sd,i)+'<p>Class formula: <b>LastName_FirstInitial_ProjectCode_v#.ext</b>. This project&rsquo;s code is <b>EventPoster</b>.</p><div class="row-actions" style="margin-top:4px"><input class="fname" id="fn" spellcheck="false" placeholder="e.g. Garcia_M_EventPoster_v1.png" value="'+esc(st.fname||"")+'"><button class="btn" id="ex">Export PNG</button></div><div class="fb" id="sfb"></div>'+
+   '<h3>Preview</h3><canvas id="cv" width="720" height="960" style="width:300px;border:1px solid #ccc"></canvas><div class="row-actions">'+nextBtn()+'</div>';
+  var cv=$("#cv",stage);(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){renderPoster(cv);});
+  function validate(v){if(!lf)return "Type your first and last name at the top of the page first.";if(/\s/.test(v))return "No spaces. Use underscores.";var e=lf.last+"_"+lf.fi+"_EventPoster_v";if(v.indexOf(e)!==0)return "Start with "+e+" (last name, first initial, project code, version).";if(!/^.+_v\d+\.png$/.test(v))return "End with a version number and .png, like _v1.png";return null;}
+  $("#ex",stage).onclick=function(){var v=$("#fn",stage).value.trim(),box=$("#sfb",stage),err=validate(v);st.fname=v;save();if(err){fb(box,"bad",err);return;}renderPoster(cv);
+    cv.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=v;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},1500);record(st,100,v);fb(box,"ok","<b>Exported "+esc(v)+".</b> Attach it to the assignment in Google Classroom.");},"image/png");};
+  wireNext(stage);};
+var RUBRIC=[["Hierarchy","Headline reads first; date/place next; details last."],["Typography","Two typefaces or fewer; sizes, spacing, and alignment are consistent."],["Color","Uses the mood-board scheme; all text is readable."],
+  ["Layout & alignment","Elements line up; inside margins; white space used well."],["Meets the brief","All required info; fits the audience, purpose, and tone."],["Craft & polish","Clean, intentional, ready to show a client."]];
+var LEVELS=["1 \u2013 Beginning","2 \u2013 Approaching","3 \u2013 Meets","4 \u2013 Exceeds"];
+KINDS.selfassess=function(stage,i,sd){var st=stState(i);st.r=st.r||{};
+  stage.innerHTML=head(sd,i)+'<div class="report"><table><thead><tr><th>Criterion</th><th>What it looks like</th><th>My score</th></tr></thead><tbody>'+RUBRIC.map(function(r,k){return '<tr><td><b>'+r[0]+'</b></td><td class="note">'+r[1]+'</td><td><select data-k="'+k+'"><option value="">Choose\u2026</option>'+LEVELS.map(function(l,j){return '<option value="'+(j+1)+'"'+(st.r[k]==j+1?" selected":"")+'>'+l+'</option>';}).join("")+'</select></td></tr>';}).join("")+'</tbody></table></div>'+
+   '<label class="field"><span>One thing I would improve with more time</span><textarea id="imp" style="width:100%;min-height:70px;padding:8px;border:1px solid #bbb;border-radius:8px">'+esc(st.imp||"")+'</textarea></label><div class="row-actions">'+nextBtn()+'</div><div id="sc">'+scoreLine(st)+'</div>';
+  function upd(){var done=RUBRIC.filter(function(r,k){return st.r[k];}).length+((st.imp||"").trim().length>10?1:0),tot=RUBRIC.reduce(function(a,r,k){return a+(+st.r[k]||0);},0);
+    record(st,Math.round(done/(RUBRIC.length+1)*100),"self-score "+tot+"/24");$("#sc",stage).innerHTML=scoreLine(st)+'<p class="note">Your self-score: <b>'+tot+' / 24</b></p>';}
+  $$("select[data-k]",stage).forEach(function(s){s.onchange=function(){st.r[s.dataset.k]=s.value;save();upd();};});$("#imp",stage).oninput=function(e){st.imp=e.target.value;save();upd();};
+  if(st.checks)upd();wireNext(stage);};
+
+/* ================= quiz & report ================= */
+function quizPage(stage){var day=DAYS[S.day],d=D();
+  stage.innerHTML='<h2>Quick check</h2><p class="time">About 5 minutes</p><p class="lede">Full credit if you get it right on the first or second try. Half credit after that.</p><div id="mcb"></div><div class="row-actions">'+nextBtn()+'</div>';
+  mcBlock($("#mcb",stage),day.quiz,d.quiz,function(){save();renderNav();});wireNext(stage);}
+function reportPage(stage){var day=DAYS[S.day],d=D(),q=quizScore(),pl=payload("");
+  var rows=day.stations.map(function(s,i){var r=d.st[i];return '<tr><td>'+esc(s.title)+(r&&r.note?'<br><span class="note">'+esc(r.note)+'</span>':'')+'</td><td>'+(r&&r.passed?"\u2713 Done":(r&&r.checks?"In progress":"Not tried"))+'</td><td class="num">'+(r&&r.checks?r.best+"%":"\u2014")+'</td></tr>';}).join("");
+  var all=pl.passed===day.stations.length&&q.done;
+  stage.innerHTML='<h2>Lab report: '+esc(day.label+" "+day.date)+'</h2><p class="lede">'+esc(day.title)+'. Scores show how much of each station you finished correctly. Extra tries never lower your score.</p><p><b>Name:</b> '+(S.name?esc(S.name):'<span style="color:var(--bad)">Type your name at the top of the page</span>')+' &nbsp; <b>Period:</b> '+esc(S.period||"\u2014")+'</p>'+
+   '<div class="report"><table><thead><tr><th>Station</th><th>Status</th><th class="num">Score</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td>Stations done: '+pl.passed+' / '+day.stations.length+'</td><td>Quick check: '+q.got+' / '+q.of+'</td><td></td></tr></tfoot></table>'+
+   '<h3>'+(S.day==="fri"?"Design rationale":"Exit ticket")+'</h3><p>'+esc(day.exit)+'</p><textarea id="ex">'+esc(d.exit||"")+'</textarea>'+(all&&S.name?'<p><span class="stamp">Client ready</span></p>':'')+'</div>'+
+   '<p class="no-print">'+(HAS_URL?'Click <b>Submit to teacher</b> when you finish.':'Screenshot this report and attach it in Google Classroom.')+'</p><div class="row-actions">'+(HAS_URL?'<button class="btn" id="sub">Submit to teacher</button>':'')+'<button class="btn ghost" id="pdf">Save as PDF</button></div><div class="fb" id="subfb"></div>';
+  $("#ex",stage).addEventListener("input",function(e){d.exit=e.target.value;save();});$("#pdf",stage).onclick=function(){window.print();};
+  if(HAS_URL){var sb=$("#sub",stage),sf=$("#subfb",stage);if(d.submittedAt)fb(sf,"ok","Submitted at "+d.submittedAt+". You can submit again if you keep working.");
+    sb.onclick=function(){if(!S.name){fb(sf,"bad","Type your name at the top of the page, then submit.");$("#sname").focus();return;}if(!(d.exit||"").trim()){fb(sf,"bad","Answer the question above before you submit.");$("#ex",stage).focus();return;}
+      sb.disabled=true;fb(sf,"info","Sending\u2026");send("Submitted",function(ok){sb.disabled=false;if(ok){d.submittedAt=new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});save();fb(sf,"ok","Submitted at "+d.submittedAt+". Your teacher can see your results.");}else fb(sf,"bad","Couldn\u2019t reach the results sheet. Try again, or turn in a screenshot.");});};}}
+
+var nm=$("#sname"),pd=$("#speriod");nm.value=S.name;pd.value=S.period;
+function needName(){nm.classList.toggle("need",!nm.value.trim());}
+nm.addEventListener("input",function(){S.name=nm.value.trim();save();needName();});pd.addEventListener("input",function(){S.period=pd.value.trim();save();});needName();
+setInterval(function(){if(isOpen(S.day))$("#timer").textContent="Time in lab today: "+Math.floor((Date.now()-D().start)/60000)+" min";},30000);
+window.__posterLab={S:function(){return S;},MCSETS:MCSETS,READ:READ,DAYS:DAYS};
+render();
+})();
+</script>
+</body>
+</html>
