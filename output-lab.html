@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Output Lab — Week 17 | Digital Design 1</title>
+<style>
+:root{--maroon:#8A0635;--maroon-dk:#5C0423;--ink:#0A0A0A;--silver:#9E9FA3;--paper:#FFFFFF;--wash:#F4F1F2;--line:#D9D6D8;
+ --ok:#2E7D32;--ok-bg:#E8F3E9;--bad:#B3261E;--bad-bg:#FBE9E7;--blue:#1F7AE0;--cyan:#00A0DC;--yellow:#FFE500;
+ --serif:Cambria,Caladea,Georgia,serif;--sans:Calibri,Carlito,"Segoe UI",Arial,sans-serif;--mono:"Courier New",Courier,monospace}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--wash);font-size:17px;line-height:1.45}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.sheet-head{background:var(--maroon);color:#fff;padding:22px 24px 0}
+.head-inner{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;justify-content:space-between}
+.head-inner h1{font-family:var(--serif);font-size:2.6rem;line-height:1;margin:0 0 6px}
+.head-inner p{margin:0 0 4px;color:#F1D3DD;max-width:56ch}
+.who{display:flex;gap:12px;flex-wrap:wrap}
+.who label{display:flex;flex-direction:column;font-size:.85rem;color:#F1D3DD}
+.who input{margin-top:3px;padding:7px 10px;border:2px solid transparent;border-radius:6px;width:210px;background:#fff;color:var(--ink)}
+.who input.short{width:110px}.who input.need{border-color:var(--yellow)}
+.days{max-width:1240px;margin:16px auto 0;display:flex;gap:6px;flex-wrap:wrap}
+.days button{border:0;border-radius:8px 8px 0 0;padding:9px 16px;background:var(--maroon-dk);color:#F1D3DD;font-weight:700}
+.days button small{display:block;font-weight:400;font-size:.78rem}
+.days button[aria-pressed="true"]{background:var(--wash);color:var(--maroon)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 24px 60px;display:grid;grid-template-columns:230px 1fr;gap:26px}
+nav ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;position:sticky;top:12px}
+nav button{width:100%;text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);display:flex;gap:10px;align-items:center}
+nav button .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--wash);font-weight:700;color:var(--maroon)}
+nav button .t{flex:1;line-height:1.2}nav button .t small{display:block;color:#666;font-size:.8rem}
+nav button[aria-current="step"]{border-color:var(--maroon);box-shadow:inset 0 0 0 1px var(--maroon)}
+nav button.done .n{background:var(--ok);color:#fff}
+.timer{margin-top:10px;padding:6px 12px;font-size:.9rem;color:#555}
+.station{position:relative;background:var(--paper);padding:26px 28px 30px;border-radius:2px;min-width:0}
+.station::before,.station::after{content:"";position:absolute;width:22px;height:22px;pointer-events:none}
+.station::before{top:-10px;left:-10px;border-top:1.5px solid var(--ink);border-left:1.5px solid var(--ink)}
+.station::after{bottom:-10px;right:-10px;border-bottom:1.5px solid var(--ink);border-right:1.5px solid var(--ink)}
+.station h2{font-family:var(--serif);color:var(--maroon);font-size:1.85rem;margin:0 0 4px;line-height:1.15}
+.station h3{font-family:var(--serif);font-size:1.2rem;margin:22px 0 8px}
+.time{color:#666;font-size:.9rem;margin:0 0 10px}.lede{margin:0 0 12px;max-width:80ch}
+kbd{font-family:var(--mono);background:var(--wash);border:1px solid #ccc;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:.88em}
+.btn{padding:9px 16px;border-radius:8px;border:2px solid var(--maroon);background:var(--maroon);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:var(--maroon)}.btn.sm{padding:5px 10px;font-size:.9rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.fb{margin-top:10px;padding:10px 14px;border-radius:8px;display:none}.fb.show{display:block}
+.fb.ok{background:var(--ok-bg);color:#1B5E20}.fb.bad{background:var(--bad-bg);color:#8C1D18}.fb.info{background:var(--wash);color:#333}
+.note{color:#555;font-size:.92rem}
+.q{border-top:1px solid var(--line);padding:14px 0}.q>p{margin:0 0 8px;font-weight:700}
+.mc label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer}
+.mc label:hover{background:var(--wash)}.mc label.ok{border-color:var(--ok);background:var(--ok-bg)}.mc label.bad{border-color:var(--bad);background:var(--bad-bg)}
+.mc label.sel{border-color:var(--blue);background:#EAF2FD}
+.seg{display:flex;flex-wrap:wrap;border:1px solid #aaa;border-radius:6px;overflow:hidden;width:max-content;max-width:100%}
+.seg button{border:0;background:#fff;padding:6px 11px;border-right:1px solid #ddd}.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--maroon);color:#fff}
+.srow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0}
+.srow p{margin:0;flex:1;min-width:260px}
+.field{display:flex;flex-direction:column;margin-bottom:10px}.field span{font-weight:700;margin-bottom:3px}
+.field select,.field input,.field textarea{padding:7px 9px;border:1px solid #bbb;border-radius:6px}
+.field.ok select{border-color:var(--ok);background:var(--ok-bg)}.field.bad select{border-color:var(--bad);background:var(--bad-bg)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.pnl{background:#ECECEC;border:1px solid #c9c9c9;border-radius:4px;font-size:.95rem}
+.pnl h4{margin:0;padding:7px 10px;background:#D6D6D6;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+.pnl .bd{padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+.pnl label{display:flex;flex-direction:column;gap:2px}.pnl label.inl{flex-direction:row;gap:8px;align-items:center}
+.pnl select,.pnl input[type=text]{padding:5px 7px;border:1px solid #aaa;border-radius:4px;background:#fff}
+.spec{background:#FFFBEA;border:1px solid #E8D98A;border-radius:6px;padding:12px 14px;font-size:.98rem}
+.spec b{color:var(--maroon-dk)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.out{font-family:var(--mono);font-size:.92rem;background:#fff;border:1px solid #ccc;border-radius:4px;padding:8px 10px;min-height:44px}
+.checklist{list-style:none;padding:0;margin:8px 0 0}.checklist li{padding:3px 0}
+.checklist li::before{content:"\25CB  ";color:#999}.checklist li.ok::before{content:"\2713  ";color:var(--ok);font-weight:700}.checklist li.ok{color:#1B5E20}
+.pick label{display:flex;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer}
+.pick label.ok{border-color:var(--ok);background:var(--ok-bg)}.pick label.bad{border-color:var(--bad);background:var(--bad-bg)}
+.exbar{display:flex;gap:16px;flex-wrap:wrap;align-items:center;background:var(--ink);color:#fff;padding:10px 14px;border-radius:6px;margin-bottom:14px}
+.exbar b{color:var(--yellow)}
+.qgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:14px;max-width:520px}
+.qgrid button{border:1px solid #bbb;background:#fff;border-radius:4px;padding:5px 0;font-size:.85rem;position:relative}
+.qgrid button.ans{background:#D9E7F7;border-color:#8DB3E2}.qgrid button.cur{outline:2px solid var(--maroon)}
+.qgrid button.flg::after{content:"\2691";position:absolute;top:-6px;right:-2px;color:var(--bad);font-size:.8rem}
+.dom{display:grid;grid-template-columns:minmax(0,1.6fr) 70px minmax(0,1fr);gap:8px 12px;align-items:center;margin:10px 0}
+.bar{height:16px;background:var(--wash);border-radius:8px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--maroon)}
+.bar::after{content:"";position:absolute;left:70%;top:-3px;bottom:-3px;border-left:2px dashed var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:5px 10px;border-radius:999px;background:var(--wash);font-size:.9rem}
+.chip.focus{background:var(--maroon);color:#fff}
+.report table{border-collapse:collapse;width:100%;margin:10px 0 18px}
+.report th,.report td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+.report td.num{text-align:right}.report tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.report textarea,.plan textarea{width:100%;min-height:90px;padding:10px;border:1px solid #bbb;border-radius:8px}
+.stamp{display:inline-block;border:3px solid var(--maroon);color:var(--maroon);font-family:var(--serif);font-weight:700;padding:6px 14px;transform:rotate(-3deg);font-size:1.2rem}
+article.rd{max-width:72ch;font-family:var(--serif);font-size:1.08rem;line-height:1.65;background:#FBFAF9;border-left:4px solid var(--maroon);padding:14px 22px;margin:0 0 18px}
+@media (max-width:980px){.grid2{grid-template-columns:1fr}}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}nav ol{position:static;flex-direction:row;overflow-x:auto}nav button{min-width:160px}.station{padding:20px 14px}.qgrid{grid-template-columns:repeat(6,1fr)}}
+@media print{nav,.row-actions,.no-print,.days{display:none!important}.wrap{display:block}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="sheet-head">
+ <div class="head-inner">
+  <div><h1>Output Lab</h1><p>Week 17: get finished work out of Illustrator for print and screens, then get ready for the ACP Illustrator exam. Keep adjusting until each station is right. Extra tries never lower your score.</p></div>
+  <div class="who"><label>Your name<input id="sname" autocomplete="name" placeholder="First and last name"></label><label>Class period<input id="speriod" class="short" placeholder="e.g. 4"></label></div>
+ </div>
+ <div class="days" id="days" role="group" aria-label="Choose the day"></div>
+</header>
+<div class="wrap"><nav aria-label="Stations"><ol id="nav"></ol><div class="timer" id="timer"></div></nav><main id="stage" class="station" tabindex="-1"></main></div>
+<script>
+(function(){
+"use strict";
+/* ===== TEACHER SETUP: same results link as the other labs ===== */
+var RESULTS_URL="https://script.google.com/macros/s/AKfycbzMG12sqfDj-7BREB8yngh7Lvc_S7kxCyMMPWEmJcf-9atS2lFbRAPCds_YCIRoW1xDNQ/exec";
+/* =============================================================== */
+var HAS_URL=/^https:\/\/script\.google\.com\//.test(RESULTS_URL);
+var KEY="dd1-output-lab-w17";
+var $=function(s,r){return (r||document).querySelector(s);},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fb(el,cls,html){el.className="fb show "+cls;el.innerHTML=html;}
+/* move the correct answer to a spread-out position so it is not always the same letter */
+function spread(q,i,k){var right=q.o[q.a],rest=q.o.filter(function(o,j){return j!==q.a;}),pos=(i*k+1)%q.o.length;rest.splice(pos,0,right);var n={};for(var x in q)n[x]=q[x];n.o=rest;n.a=pos;return n;}
+function spreadAll(arr,k){return arr.map(function(q,i){return spread(q,i,k||3);});}
+
+var DOM=[["d1","Working in the Design Industry"],["d2","Project Setup & Interface"],["d3","Organizing Documents"],["d4","Creating & Modifying Visual Elements"],["d5","Publishing Digital Media"]];
+function domName(id){for(var i=0;i<DOM.length;i++)if(DOM[i][0]===id)return DOM[i][1];return id;}
+
+/* ---------------- readings ---------------- */
+var READ={
+ MON:{title:"From your screen to the print shop",p:[
+  "Finishing a design is only half the job. The file still has to travel from your computer to a printer and come out looking exactly right. Professionals follow the same routine every time so nothing gets lost on the way.",
+  "First comes <b>preflight</b>, the final check you practiced in Week 10: document size, bleed, CMYK color mode, image resolution, fonts, spelling, and the safe zone.",
+  "Next, designers <b>package</b> the file. In Illustrator, <b>File &gt; Package</b> creates a folder with a copy of the .ai file, a <b>Links</b> folder holding every placed image, a <b>Fonts</b> folder (when the font licenses allow it), and a report listing everything the document uses. If a teammate or printer opens the package on another computer, nothing is missing.",
+  "Most printers ask for a <b>PDF</b>. In the Save Adobe PDF dialog, a <b>preset</b> sets dozens of options at once. [High Quality Print] is for desktop printers and proofs. [Press Quality] is for commercial printing. [Smallest File Size] shrinks images for email and the web, so it should never go to a press. Many print shops require <b>PDF/X</b>, an international (ISO) standard for print-ready files. PDF/X-1a uses only CMYK and spot colors and flattens transparency; PDF/X-4 keeps live transparency.",
+  "Under <b>Marks and Bleeds</b>, turn on <b>trim marks</b> and <b>Use Document Bleed Settings</b> when the printer asks for them. Last, review a <b>proof</b>: a test print or PDF the client approves before the full job runs. Catching a typo on a proof costs nothing. Catching it on 500 printed posters costs a lot."],
+  qs:[{q:"What does File > Package create?",o:["A folder with a copy of the file, its linked images, its fonts (when allowed), and a report","A single JPG of the artboard","A new blank document","A backup of your preferences"],a:0},
+   {q:"Which PDF preset is meant for a commercial printer?",o:["[Press Quality]","[Smallest File Size]","[Illustrator Default]","Any preset works the same"],a:0},
+   {q:"Why should [Smallest File Size] never go to a printing press?",o:["It shrinks images, so the print looks low quality","It removes all text","It is only for Photoshop","It adds trim marks"],a:0},
+   {q:"PDF/X is…",o:["an international standard for print-ready PDF files","a type of font","a screen-only image format","an Illustrator tool"],a:0},
+   {q:"Where do you turn on trim marks and bleed when saving a PDF?",o:["Marks and Bleeds","Compression","General","Security"],a:0},
+   {q:"A proof is…",o:["a test print or PDF the client approves before the full job runs","the final invoice","a type of bleed","the file’s font list"],a:0}]},
+ TUE:{title:"Exporting for screens",p:[
+  "Screen graphics are measured in <b>pixels</b>, not inches. A 64 × 64 pixel icon takes up 64 × 64 pixels, so screen designers think in pixel sizes rather than print sizes.",
+  "Phones and many newer laptops have <b>high-density</b> displays that pack two or three physical pixels into the space of one. A 64-pixel icon looks fuzzy on those screens unless you also provide versions at <b>2x</b> (128 pixels) and <b>3x</b> (192 pixels). By convention, those files end in <b>@2x</b> and <b>@3x</b>, like icon@2x.png.",
+  "Illustrator&rsquo;s <b>Export for Screens</b> (File &gt; Export &gt; Export for Screens) exports whole artboards or individual assets in several formats and scales at once. The <b>Asset Export panel</b> collects pieces you drag into it, such as a logo or a button, so you can export just those.",
+  "Choose the format for the job. <b>PNG</b> keeps crisp edges and supports transparency, which is great for icons and logos on colored backgrounds. <b>JPG</b> compresses photos into small files but has no transparency and can blur sharp edges. <b>SVG</b> keeps your vector paths, so a logo stays sharp at any size on a website, and developers can even change its colors with code. <b>PDF</b> works for documents people download or print.",
+  "Name exported files with care, too: no spaces, lowercase, and a clear suffix. A web developer should be able to tell banner@2x.jpg from banner.jpg without opening either one."],
+  qs:[{q:"Screen graphics are measured in…",o:["pixels","inches","points of bleed","CMYK percentages"],a:0},
+   {q:"The @2x version of a 64-pixel icon is…",o:["128 pixels","64 pixels","32 pixels","256 pixels"],a:0},
+   {q:"Which format keeps vector paths for a website?",o:["SVG","JPG","PNG","GIF"],a:0},
+   {q:"Which format is usually best for a photo that needs a small file size?",o:["JPG","SVG","PDF","AI"],a:0},
+   {q:"Why is PNG a good choice for an icon on a colored background?",o:["It supports transparency and keeps edges crisp","It is always the smallest file","It keeps vector paths","It converts to CMYK"],a:0},
+   {q:"The Asset Export panel is used to…",o:["collect individual pieces of art so you can export just those","change the document color mode","package fonts for the printer","create new artboards"],a:0}]},
+ WED:{title:"Inside the ACP Illustrator exam",p:[
+  "The <b>Adobe Certified Professional (ACP)</b> credential in Illustrator shows employers and colleges that you can do real design work in the software. You take the exam on a computer, delivered through Certiport at a testing site such as our school.",
+  "Expect roughly 30 to 35 items in about 50 minutes, with a passing score of about 70 percent. Some items are multiple choice. Others ask you to complete a task in Illustrator, such as creating a clipping mask or setting up an artboard. (Your teacher will confirm the current details before test day.)",
+  "The exam is organized into five <b>domains</b>. <b>1. Working in the Design Industry</b>: audience, clients, copyright, and design principles. <b>2. Project Setup and Interface</b>: new documents, artboards, color mode, panels, and workspaces. <b>3. Organizing Documents</b>: layers, groups, stacking order, and alignment. <b>4. Creating and Modifying Visual Elements</b>: shapes, the Pen tool, type, color, effects, and masks. <b>5. Publishing Digital Media</b>: packaging, PDFs, and exporting for print and screens.",
+  "A few strategies help. Read the whole question, including the last sentence, before you act. On a task, do exactly what is asked: if it says to use the Layers panel, use the Layers panel. Flag hard items and come back to them. Never leave an item blank. With about 50 minutes for 30-some items, aim for roughly a minute and a half each.",
+  "Everything you did this semester, from bleed and file naming to Bézier curves and clipping masks, fits into these five domains. Thursday&rsquo;s practice exam will show which domain needs the most review."],
+  qs:[{q:"How many domains does the ACP Illustrator exam cover?",o:["5","3","10","1"],a:0},
+   {q:"Packaging, PDFs, and exporting belong to which domain?",o:["Publishing Digital Media","Organizing Documents","Project Setup & Interface","Working in the Design Industry"],a:0},
+   {q:"Layers, groups, and alignment belong to which domain?",o:["Organizing Documents","Publishing Digital Media","Working in the Design Industry","Creating & Modifying Visual Elements"],a:0},
+   {q:"Copyright and understanding a client’s audience belong to which domain?",o:["Working in the Design Industry","Creating & Modifying Visual Elements","Project Setup & Interface","Publishing Digital Media"],a:0},
+   {q:"About how much time should you spend on each item?",o:["About a minute and a half","About ten minutes","About ten seconds","As long as it takes"],a:0},
+   {q:"A task says to use the Layers panel. What should you do?",o:["Use the Layers panel, exactly as asked","Use whichever method you prefer","Skip it","Use a keyboard shortcut instead"],a:0}]},
+ FRI:{title:"Exam-day strategies",p:[
+  "Certification exams test what you know, but they also test how calmly you work against a clock. A few habits make a big difference.",
+  "The night before, sleep. Cramming new material at midnight hurts more than it helps. Instead, skim your study plan and the shortcuts you practiced.",
+  "During the exam, read each question twice. Watch for key words like <b>NOT</b>, <b>BEST</b>, and <b>FIRST</b>. If two answers both look right, choose the one that fits the exact situation described.",
+  "Use the flag button. If an item stalls you for more than about two minutes, choose your best answer, flag it, and move on. Come back at the end with fresh eyes. A blank item always scores zero; a reasoned guess might not.",
+  "On performance tasks, slow down just enough to follow every step in order. Check that the right object is selected before you click. If you make a mistake, use <b>Undo</b> (Ctrl/Cmd + Z) instead of starting over.",
+  "Finally, remember that the exam is not your only chance. Many students pass on a second attempt after targeted review, which is exactly what you practiced today."],
+  qs:[{q:"What is the best thing to do the night before the exam?",o:["Get a good night’s sleep and skim your study plan","Learn a brand-new tool at midnight","Skip dinner to study","Stay up practicing until 2 AM"],a:0},
+   {q:"Which words should you watch for in a question?",o:["NOT, BEST, and FIRST","Illustrator and Adobe","Click and drag","Yes and no"],a:0},
+   {q:"An item stalls you for more than two minutes. What should you do?",o:["Choose your best answer, flag it, and move on","Leave it blank forever","Restart the exam","Keep working on it until time runs out"],a:0},
+   {q:"Why should you never leave an item blank?",o:["A blank always scores zero, but a reasoned guess might be right","Blanks are counted twice","The exam won’t submit","Blank answers lower other scores"],a:0},
+   {q:"You make a mistake on a performance task. What should you do?",o:["Use Undo (Ctrl/Cmd + Z)","Close Illustrator","Start the whole exam over","Ask the student next to you"],a:0}]}
+};
+Object.keys(READ).forEach(function(k){READ[k].qs=spreadAll(READ[k].qs,3);});
+
+/* ---------------- Monday ---------------- */
+var PRESETS=[["[Illustrator Default]","Keeps Illustrator editing information so the PDF can be reopened in Illustrator. Large file."],
+ ["[High Quality Print]","For printing on desktop printers and proofers."],
+ ["[Press Quality]","For high-quality prepress printing at a commercial printer."],
+ ["[Smallest File Size]","For on-screen viewing, email, and the web. Images are downsampled."],
+ ["[PDF/X-1a:2001]","An ISO standard for print-ready files. CMYK and spot colors only; transparency is flattened."],
+ ["[PDF/X-4:2008]","An ISO standard for print-ready files that keeps live transparency and color management."]];
+var PDFJOBS=[
+ {name:"Event poster",who:"Cowboy Print Shop",spec:"Please send a PDF using <b>Press Quality</b>, with <b>trim marks</b> and your <b>document bleed</b> (0.125 in).",preset:"[Press Quality]",trim:true,bleed:true},
+ {name:"Client proof",who:"MCHS Athletics Director",spec:"Can you email me a proof I can check on my phone? Keep the file <b>small</b>. No printer&rsquo;s marks or bleed needed.",preset:"[Smallest File Size]",trim:false,bleed:false},
+ {name:"Yearbook ad",who:"Yearbook printer",spec:"All ads must be <b>PDF/X-1a:2001</b> with <b>trim (crop) marks</b> and <b>0.125 in bleed</b>.",preset:"[PDF/X-1a:2001]",trim:true,bleed:true},
+ {name:"Spelling check",who:"You",spec:"Print one copy on the <b>classroom printer</b> so you can proofread it on paper. It will not be trimmed.",preset:"[High Quality Print]",trim:false,bleed:false}];
+var PACKAGE_ITEMS=[["A copy of the .ai file",1],["The linked image files (Links folder)",1],["The fonts used in the document, when the license allows (Fonts folder)",1],["A report listing the fonts, links, and color settings",1],["Your Illustrator preferences and workspaces",0],["Every font installed on the computer",0],["A copy of the Photoshop application",0],["Your browser history",0]];
+var PACKAGE_QS=spreadAll([
+ {q:"Why would you package a file instead of sending only the .ai file?",o:["So the printer or a teammate gets every linked image and font the file needs","To make the artwork bigger","To convert it to RGB","Packaging deletes unused layers"],a:0},
+ {q:"Before File > Package will run, Illustrator asks you to…",o:["save the document","close every panel","convert all type to outlines","export a PNG"],a:0},
+ {q:"A teammate opens your .ai file and sees missing-image warnings. What likely happened?",o:["You sent the .ai file without its linked images","The file was in CMYK","The fonts were outlined","The artboard was too big"],a:0}],3);
+var TROUBLE=spreadAll([
+ {q:"The printer says the headline printed in Courier instead of your font. What fixes it?",o:["Create outlines on a print copy, or package the fonts with the file","Make the headline bigger","Change the document to RGB","Add more bleed"],a:0},
+ {q:"The Links panel shows a warning icon next to logo.jpg. What does it mean?",o:["The linked image is missing or was moved; relink it","The image is too colorful","The logo is a symbol","The file is in CMYK"],a:0},
+ {q:"A photo looked fine on screen but printed blocky. What is the most likely cause?",o:["The image resolution was too low for print (aim for about 300 ppi)","The photo had too many colors","Trim marks were on","The PDF was PDF/X-4"],a:0},
+ {q:"Printed colors look duller than they did on screen. What should you check first?",o:["Whether the document color mode is RGB instead of CMYK","Whether the file name has underscores","Whether the layers are locked","The font size"],a:0},
+ {q:"A small red plus sign shows at the corner of a text frame. What must you fix before printing?",o:["Overset text: enlarge the frame or shorten the text so nothing is hidden","The text color","The page orientation","The bleed"],a:0},
+ {q:"After trimming, a thin white sliver shows on one edge. What went wrong?",o:["The art didn’t extend into the bleed, or bleed wasn’t included in the PDF","The PDF was too small","The fonts were packaged","Trim marks were turned on"],a:0}],3);
+var PRESET_SORT=[["A proof you will email to the client",1],["A poster going to a commercial print shop",0],["A test print on the classroom laser printer",2],["A PDF menu posted on the school website",1],["A brochure going to a professional press",0],["A draft you send to your teacher for feedback",1],["Flyers printed on the front-office printer",2],["A banner going to a sign company",0],["A quick copy to check spelling on paper",2]];
+
+/* ---------------- Tuesday ---------------- */
+var FORMAT_SORT=[["A school logo on a website that must stay sharp at any size",2],["A photo of the team for the school website",1],["An app icon with a transparent background",0],["A screenshot with sharp text for a slideshow",0],["A large background photo where file size matters",1],["A simple line icon a web developer will recolor with code",2],["A mascot sticker with a transparent background for social media",0],["A gallery of student photography",1],["A chart that must scale on phones and big screens",2],["A logo with a transparent background for a Google Slides deck",0]];
+var SCREEN_JOBS=[
+ {name:"App icon",art:"icon",w:64,h:64,spec:"The app developer needs the <b>icon</b> artboard as <b>PNG</b> at <b>1x, 2x, and 3x</b>, named <b>icon.png</b>, <b>icon@2x.png</b>, and <b>icon@3x.png</b>.",need:[["icon.png","64×64"],["icon@2x.png","128×128"],["icon@3x.png","192×192"]]},
+ {name:"Website logo",art:"logo",w:300,h:120,spec:"The web developer wants the <b>logo</b> artboard as a vector file that stays sharp at any size: <b>logo.svg</b>. Nothing else.",need:[["logo.svg","vector"]]},
+ {name:"Social post",art:"post",w:540,h:540,spec:"The yearbook&rsquo;s Instagram needs <b>one JPG</b> that is exactly <b>1080 × 1080 pixels</b>, named <b>post.jpg</b>. Your artboard is only 540 × 540.",need:[["post.jpg","1080×1080"]]},
+ {name:"Web banner",art:"banner",w:600,h:200,spec:"The school website needs the <b>banner</b> as <b>JPG</b> at <b>1x and 2x</b>: <b>banner.jpg</b> and <b>banner@2x.jpg</b>.",need:[["banner.jpg","600×200"],["banner@2x.jpg","1200×400"]]}];
+var PIXEL=spreadAll([
+ {q:"An artboard is 100 × 100 pixels. What size is the 2x export?",o:["200 × 200","100 × 100","50 × 50","400 × 400"],a:0},
+ {q:"An icon is 48 pixels. What size is the 3x export?",o:["144 pixels","96 pixels","51 pixels","480 pixels"],a:0},
+ {q:"Your artboard is 400 pixels wide and the client needs 1200 pixels. Which scale do you choose?",o:["3x","2x","1x","0.5x"],a:0},
+ {q:"A 1080 × 1080 export is needed from a 360 × 360 artboard. Which scale?",o:["3x","2x","4x","1x"],a:0},
+ {q:"What does the @2x suffix tell a developer?",o:["The file is for high-density (Retina-style) screens","The file is twice as expensive","The file is a second draft","The file is vector"],a:0},
+ {q:"Print photos should be about 300 ppi. What matters most for screen graphics?",o:["Their size in pixels","Their size in inches","Their bleed","Their CMYK values"],a:0}],3);
+var EXPORT_TERMS=[["Export for Screens","Exports artboards or assets in several formats and scales at once"],["Asset Export panel","Collects individual pieces of art so you can export just those"],["Artboard","The page-like area in Illustrator that an export can be based on"],["Scale (1x, 2x, 3x)","How many times bigger the exported pixels are than the artboard"],["Suffix","Text added to the end of a file name, like @2x"],["PNG","Pixel format with crisp edges and transparency"],["JPG","Compressed pixel format for photos, with no transparency"],["SVG","Vector format for the web that stays sharp at any size"]];
+
+/* ---------------- Wednesday ---------------- */
+var DOMAIN_SORT=[["Identify the audience and purpose in a client brief","d1"],["Decide whether you need permission to use a photo you found online","d1"],["Choose a layout that creates clear hierarchy for a client","d1"],
+ ["Create a new document with the right size, units, and bleed","d2"],["Set the document color mode to CMYK","d2"],["Reset the workspace and open the panels you need","d2"],
+ ["Put tracing on its own layer and lock the photo layer","d3"],["Group objects and change their stacking order","d3"],["Align and distribute objects with the Align panel","d3"],
+ ["Draw a smooth curve with the Pen tool","d4"],["Set leading and tracking in the Character panel","d4"],["Apply a drop shadow and a gradient","d4"],
+ ["Package a file for the print shop","d5"],["Export an icon at 1x, 2x, and 3x","d5"],["Save a PDF with the Press Quality preset","d5"]];
+var VOCAB=[["Bleed","Artwork that extends past the trim line so no white edge shows"],["Anchor point","A point that controls where a path starts, ends, or changes direction"],["Kerning","The space between two specific letters"],["Global swatch","A color that updates everywhere it is used when you edit it"],["Clipping mask","A top shape that shows artwork only inside its outline"],["Opacity","How see-through an object is"],["Template layer","A dimmed, locked layer holding a photo to trace"],["Image Trace","Turns a pixel image into vector paths"],["Symbol","Art made once and reused as linked instances"],["Package","Collects a file with its linked images, fonts, and a report"],["Artboard","A page-like area in an Illustrator document"],["Hierarchy","The order in which a viewer notices information"]];
+var SHORTCUTS=spreadAll([
+ {q:"Pen tool",o:["P","V","T","A"],a:0},{q:"Selection tool (black arrow)",o:["V","A","P","S"],a:0},{q:"Direct Selection tool (white arrow)",o:["A","V","D","Shift + A"],a:0},
+ {q:"Type tool",o:["T","Y","Ctrl/Cmd + T","P"],a:0},{q:"Curvature tool",o:["Shift + ~","Shift + C","C","Ctrl/Cmd + ~"],a:0},{q:"Anchor Point tool",o:["Shift + C","Shift + A","C","Ctrl/Cmd + C"],a:0},
+ {q:"Make Clipping Mask",o:["Ctrl/Cmd + 7","Ctrl/Cmd + G","Ctrl/Cmd + M","Ctrl/Cmd + 8"],a:0},{q:"Group",o:["Ctrl/Cmd + G","Ctrl/Cmd + 7","Ctrl/Cmd + Shift + G","G"],a:0},
+ {q:"Create Outlines",o:["Ctrl/Cmd + Shift + O","Ctrl/Cmd + O","Shift + O","Ctrl/Cmd + Alt/Option + O"],a:0},{q:"Eyedropper tool",o:["I","E","Ctrl/Cmd + I","D"],a:0}],2);
+var SCENARIOS=spreadAll([
+ {q:"A client needs the same logo on the website and on a 10-foot banner. Which file keeps it sharp at both sizes?",o:["A vector file such as SVG or the original .ai","A 72 ppi JPG","A screenshot","A GIF"],a:0},
+ {q:"You need the words of a slogan to follow a curved line. Which tool?",o:["Type on a Path tool","Area Type tool","Warp tool","Curvature tool"],a:0},
+ {q:"The client changes their brand blue, which is used on 40 objects. What is the fastest fix?",o:["Edit the global swatch once","Recolor each object by hand","Start a new document","Change the document to RGB"],a:0},
+ {q:"A student wants to use a photo from a search engine on a printed flyer. What should they do first?",o:["Confirm they have permission or a license that allows that use","Crop it so no one recognizes it","Change its colors","Use it if it’s small"],a:0},
+ {q:"A brochure that will be professionally printed was set up in RGB. What should you do?",o:["Change the Document Color Mode to CMYK and recheck the colors","Save it as a JPG","Add more bleed","Nothing; printers convert everything perfectly"],a:0},
+ {q:"You need 50 identical stars, and the client may change the star shape later. What should you use?",o:["A symbol, so editing the master updates every instance","50 separate copies","A clipping mask","Image Trace"],a:0}],3);
+
+/* ---------------- Thursday: practice exam (6 items per domain) ---------------- */
+var EXAM=[
+ {d:"d1",q:"A brief says the audience is families with young children and the tone is warm and friendly. Which choice fits best?",o:["A friendly, readable typeface with a warm color palette","A harsh distressed font in black and red","Tiny script type for every line","Five different typefaces"],a:0,why:"Type and color should match the audience and tone in the brief."},
+ {d:"d1",q:"You find a photo through an image search and want to use it on a printed flyer. What is true?",o:["You may use it only with permission or a license that allows that use","Anything online is free to use","You may use it if you give credit","You may use it if you change the colors"],a:0,why:"Images are copyrighted by default. Credit alone is not permission."},
+ {d:"d1",q:"A Creative Commons image is labeled CC BY. What must you do to use it?",o:["Give credit (attribution) to the creator","Pay the creator","Use it only on paper","Nothing at all"],a:0,why:"BY means attribution is required."},
+ {d:"d1",q:"On an event poster, what should a reader notice first?",o:["The most important information, made largest or boldest","The fine print","The designer’s name","Every item equally"],a:0,why:"Hierarchy puts the most important information first."},
+ {d:"d1",q:"Which question best clarifies a client’s brief before you start designing?",o:["Who is the audience, and what should they do after seeing it?","What is your favorite font?","Can I use any colors I want?","How many layers should I use?"],a:0,why:"Audience and purpose drive every design decision."},
+ {d:"d1",q:"Using the same colors and fonts across a poster, ticket, and social post shows which design principle?",o:["Repetition (consistency)","Contrast","Proximity","Emphasis"],a:0,why:"Repeating elements ties a set of pieces together."},
+ {d:"d2",q:"Which settings are correct for a new business card going to a print shop?",o:["3.5 × 2 in, 0.125 in bleed, CMYK","3.5 × 2 in, no bleed, RGB","8.5 × 11 in, 0.125 in bleed, RGB","1080 × 1080 px, CMYK"],a:0,why:"Print pieces need the trim size, bleed, and CMYK."},
+ {d:"d2",q:"Where do you change a document from RGB to CMYK?",o:["File > Document Color Mode","Window > Swatches","Edit > Preferences > Units","Effect > Stylize"],a:0,why:"File > Document Color Mode switches the whole document."},
+ {d:"d2",q:"What shortcut shows or hides rulers?",o:["Ctrl/Cmd + R","Ctrl/Cmd + U","Ctrl/Cmd + ;","Shift + R"],a:0,why:"Ctrl/Cmd + R toggles rulers. (Ctrl/Cmd + U is Smart Guides.)"},
+ {d:"d2",q:"Which tool lets you resize or add artboards?",o:["Artboard tool (Shift + O)","Selection tool (V)","Hand tool (H)","Scale tool (S)"],a:0,why:"The Artboard tool edits artboards directly."},
+ {d:"d2",q:"Your rulers show points, but you need inches. Where can you change the units?",o:["Edit > Preferences > Units (or File > Document Setup)","Window > Character","Object > Transform","View > Outline"],a:0,why:"Units are set in Preferences or Document Setup."},
+ {d:"d2",q:"Panels have disappeared and the workspace is a mess. How do you restore it?",o:["Window > Workspace > Reset","Quit and reinstall Illustrator","File > Revert","Edit > Undo"],a:0,why:"Resetting the workspace restores the default panel layout."},
+ {d:"d3",q:"You don’t want to move a placed photo by accident while tracing. What should you do?",o:["Lock its layer in the Layers panel","Group it with your tracing","Lower its opacity to 0%","Send it to the front"],a:0,why:"A locked layer can’t be selected or moved."},
+ {d:"d3",q:"How do you put a selected object in front of every other object on its layer?",o:["Object > Arrange > Bring to Front","Object > Group","Edit > Paste in Back","View > Outline"],a:0,why:"Arrange controls stacking order within a layer."},
+ {d:"d3",q:"Four buttons need equal space between them. Which panel helps most?",o:["Align panel (Distribute)","Swatches panel","Character panel","Appearance panel"],a:0,why:"Distribute options space objects evenly."},
+ {d:"d3",q:"What is the shortcut to group selected objects?",o:["Ctrl/Cmd + G","Ctrl/Cmd + 7","Ctrl/Cmd + L","Shift + G"],a:0,why:"Ctrl/Cmd + G groups; Ctrl/Cmd + Shift + G ungroups."},
+ {d:"d3",q:"How do you hide a layer without deleting it?",o:["Click the eye icon in the Layers panel","Drag it to the trash","Set its fill to none","Lock it"],a:0,why:"The eye icon toggles visibility."},
+ {d:"d3",q:"How do you create a guide?",o:["Drag out from a ruler (rulers must be showing)","Double-click the artboard","Press Ctrl/Cmd + G","Use the Pen tool"],a:0,why:"Dragging from a ruler creates a guide."},
+ {d:"d4",q:"Clicking with the Pen tool without dragging creates…",o:["a corner point","a smooth point with handles","a new artboard","a clipping mask"],a:0,why:"Click = corner point; click-drag = smooth point."},
+ {d:"d4",q:"Kerning adjusts…",o:["the space between two specific letters","the space between lines","the size of the type","the color of the type"],a:0,why:"Kerning is for one letter pair. Tracking is for a whole range."},
+ {d:"d4",q:"When you make a clipping mask, which object becomes the clipping path?",o:["The top object","The bottom object","The largest object","The first object you drew"],a:0,why:"The top object acts as the window."},
+ {d:"d4",q:"You want to change a color on 30 objects at once. What should those objects use?",o:["A global swatch","A graphic style with a random color","Separate unnamed colors","Image Trace"],a:0,why:"Editing a global swatch updates every object that uses it."},
+ {d:"d4",q:"After Image Trace, what turns the result into editable anchor points?",o:["Expand","Embed","Rasterize","Release"],a:0,why:"Expand converts the tracing to regular paths."},
+ {d:"d4",q:"Where can you edit or remove a drop shadow after applying it?",o:["The Appearance panel","The Layers panel only","File > Revert","The Swatches panel"],a:0,why:"Effects are non-destructive and listed in the Appearance panel."},
+ {d:"d5",q:"Which PDF preset is meant for a commercial printer?",o:["[Press Quality]","[Smallest File Size]","[Illustrator Default]","[High Quality Print]"],a:0,why:"Press Quality is built for prepress printing."},
+ {d:"d5",q:"What does File > Package collect?",o:["A copy of the file, linked images, fonts (when allowed), and a report","Only the fonts","A PNG preview","Your preferences"],a:0,why:"Package gathers everything someone else needs to open the file."},
+ {d:"d5",q:"An app needs an icon at 1x, 2x, and 3x. What is the fastest way to make all three?",o:["Export for Screens with three scales","Save As three times and resize each","Screenshot it three times","Use Image Trace"],a:0,why:"Export for Screens outputs several scales at once."},
+ {d:"d5",q:"Which format keeps a logo sharp at any size on a website?",o:["SVG","JPG","PNG","GIF"],a:0,why:"SVG keeps vector paths."},
+ {d:"d5",q:"Which format usually gives the smallest file for a photo with no transparency?",o:["JPG","PNG","SVG","PSD"],a:0,why:"JPG compression is built for photos."},
+ {d:"d5",q:"Before sending a PDF to the printer, how do you keep your fonts from being substituted?",o:["Create outlines on a print copy, or package/embed the fonts","Change the text to RGB","Make the text bigger","Lower its opacity"],a:0,why:"Outlined or embedded fonts print as designed."}];
+EXAM=EXAM.map(function(q,i){var n=spread(q,i,3);n.d=q.d;n.why=q.why;return n;});
+
+/* ---------------- Friday drills (5 per domain) ---------------- */
+var DRILLS={
+ d1:[{q:"A flyer is for senior citizens at a community event. Which choice best fits the audience?",o:["Larger, very readable type with strong contrast","Tiny condensed type","Neon colors on neon backgrounds","Text that runs off the page"],a:0},
+  {q:"You want a famous sports logo on a school event poster. What should you do?",o:["Get permission, or design an original graphic instead","Use it; it’s for school","Use it if you trace it","Use it if you change one color"],a:0},
+  {q:"What is a mood board for?",o:["Planning the look and feel before you design","Exporting files","Printing proofs","Storing passwords"],a:0},
+  {q:"Why sketch thumbnails?",o:["To compare several layout ideas quickly","To print the final piece","To change the color mode","To package fonts"],a:0},
+  {q:"A design rationale explains…",o:["why your design choices fit the client’s brief","how to install Illustrator","the printer’s settings","your file size"],a:0}],
+ d2:[{q:"What is the standard bleed for print in the U.S.?",o:["0.125 in","0 in","0.5 in","1 in"],a:0},
+  {q:"Where do you open the Layers panel if it is hidden?",o:["Window > Layers","File > Layers","Object > Layers","Type > Layers"],a:0},
+  {q:"What does Ctrl/Cmd + U turn on and off?",o:["Smart Guides","Rulers","Outline view","Grid"],a:0},
+  {q:"What can you do in the Artboards panel?",o:["Rename and reorder artboards","Change fonts","Recolor artwork","Make clipping masks"],a:0},
+  {q:"An RGB document is the right choice for…",o:["work that will be shown on screens","a brochure going to a press","a yearbook ad","a business card"],a:0}],
+ d3:[{q:"How do you edit objects inside a group without ungrouping?",o:["Double-click the group to enter Isolation Mode","Press Delete","Lock the group","Use Image Trace"],a:0},
+  {q:"What does Ctrl/Cmd + 2 do to a selected object?",o:["Locks it","Groups it","Duplicates it","Hides the layer"],a:0},
+  {q:"What does a template layer do to a placed photo?",o:["Dims it and locks it so you can trace over it","Deletes it","Converts it to vector","Exports it"],a:0},
+  {q:"What does Ctrl/Cmd + [ do?",o:["Sends the object backward one step","Brings it to the front","Groups it","Locks it"],a:0},
+  {q:"Why name your layers clearly?",o:["So you and teammates can find and edit parts quickly","It makes the file print faster","Illustrator requires it","It changes the colors"],a:0}],
+ d4:[{q:"With the Curvature tool, how do you make a corner point?",o:["Double-click the point (or Alt/Option-click while placing it)","Drag the point","Press Delete","Hold Shift"],a:0},
+  {q:"Leading is the space…",o:["from one baseline to the next","between two letters","around a shape","inside a letter"],a:0},
+  {q:"The Multiply blending mode usually makes colors…",o:["darker, like layering inks","lighter, like shining lights","black and white","invisible"],a:0},
+  {q:"A symbol instance is…",o:["a copy linked to the master symbol","a locked layer","a type of font","a gradient stop"],a:0},
+  {q:"A radial gradient blends colors…",o:["outward from a center point","in a straight line","only in text","randomly"],a:0}],
+ d5:[{q:"PDF/X-1a is…",o:["a print-ready PDF standard that uses CMYK and spot colors","a screen image format","a font format","an export scale"],a:0},
+  {q:"A file named button@2x.png is meant for…",o:["high-density screens","a printing press","a second draft","a vector logo"],a:0},
+  {q:"The Asset Export panel lets you…",o:["collect individual pieces of art to export","package fonts","change color mode","print proofs"],a:0},
+  {q:"[Smallest File Size] is best for…",o:["emailing or posting a PDF on the web","a commercial printer","a sign company","a yearbook ad"],a:0},
+  {q:"Trim marks show…",o:["where the paper will be cut","where to fold","the safe zone","the bleed color"],a:0}]};
+Object.keys(DRILLS).forEach(function(k){DRILLS[k]=spreadAll(DRILLS[k],2);});
+
+/* ---------------- days ---------------- */
+var DAYS={
+ mon:{open:"2026-12-07",label:"Mon",date:"Dec 7",title:"Print output",exit:"Which PDF preset would you use for the print shop, and which for emailing a proof? Why?",
+  stations:[
+   {kind:"sort",title:"Which PDF preset?",mins:6,text:"Match each job to the PDF preset that fits it best.",opts:["[Press Quality]","[Smallest File Size]","[High Quality Print]"],items:PRESET_SORT},
+   {kind:"pdf",title:"Save Adobe PDF",mins:12,text:"Read each spec card, then set the Save Adobe PDF dialog to match it exactly: the <b>preset</b> and the <b>Marks and Bleeds</b> options."},
+   {kind:"pick",title:"Package it",mins:8,text:"<b>File &gt; Package</b> gathers everything a printer or teammate needs. Check every item that ends up in the package folder, and nothing else. Then answer the questions.",items:PACKAGE_ITEMS,qs:PACKAGE_QS},
+   {kind:"mc",title:"Print troubleshooting",mins:8,text:"Each problem shows up at the print shop. Choose the fix.",qs:TROUBLE},
+   {kind:"read",title:"Read: Screen to print shop",mins:10,read:"MON"}],
+  quiz:spreadAll([
+   {q:"Which preset do you use for a commercial printer?",o:["[Press Quality]","[Smallest File Size]","[Illustrator Default]","[High Quality Print]"],a:0},
+   {q:"Which preset do you use to email a proof?",o:["[Smallest File Size]","[Press Quality]","[PDF/X-1a:2001]","[PDF/X-4:2008]"],a:0},
+   {q:"What does File > Package collect?",o:["A copy of the file, linked images, fonts, and a report","Only a PDF","A screenshot","Your preferences"],a:0},
+   {q:"Where do you turn on trim marks in the Save Adobe PDF dialog?",o:["Marks and Bleeds","Compression","General","Output"],a:0},
+   {q:"PDF/X is…",o:["an ISO standard for print-ready PDFs","a screen format","a font","an Illustrator panel"],a:0}],2)},
+ tue:{open:"2026-12-08",label:"Tue",date:"Dec 8",title:"Screen output",exit:"Why does an app icon need @2x and @3x versions?",
+  stations:[
+   {kind:"sort",title:"PNG, JPG, or SVG?",mins:6,text:"Choose the best format for each screen job.",opts:["PNG","JPG","SVG"],items:FORMAT_SORT},
+   {kind:"screens",title:"Export for Screens",mins:14,text:"Set up <b>File &gt; Export &gt; Export for Screens</b> for each request. Add a row for each file the client needs, and choose its <b>scale</b>, <b>suffix</b>, and <b>format</b>. The Output box shows exactly which files you will create."},
+   {kind:"mc",title:"Pixel math",mins:6,text:"Screen exports are about pixels. Work out each one.",qs:PIXEL},
+   {kind:"match",title:"Export vocabulary",mins:6,text:"Match each export term to its meaning.",items:EXPORT_TERMS},
+   {kind:"read",title:"Read: Exporting for screens",mins:10,read:"TUE"}],
+  quiz:spreadAll([
+   {q:"Where is Export for Screens?",o:["File > Export > Export for Screens","Window > Layers","Effect > Stylize","Type > Create Outlines"],a:0},
+   {q:"A 50-pixel icon exported at 3x is…",o:["150 pixels","53 pixels","100 pixels","500 pixels"],a:0},
+   {q:"Which format supports transparency and crisp edges?",o:["PNG","JPG","PDF","BMP"],a:0},
+   {q:"Which format keeps vector paths?",o:["SVG","JPG","PNG","GIF"],a:0},
+   {q:"Which file name follows screen naming conventions?",o:["logo@2x.png","Logo 2X final.png","logo(2).PNG","LOGO-big.png"],a:0}],2)},
+ wed:{open:"2026-12-09",label:"Wed",date:"Dec 9",title:"ACP exam: the map",exit:"Which ACP domain do you feel strongest in, and which one worries you most?",
+  stations:[
+   {kind:"read",title:"Read: Inside the ACP exam",mins:10,read:"WED"},
+   {kind:"sort",title:"Which domain?",mins:12,text:"Sort each task into its exam domain.",opts:["1 Industry","2 Setup","3 Organizing","4 Visual elements","5 Publishing"],items:DOMAIN_SORT.map(function(x){return [x[0],+x[1].slice(1)-1];})},
+   {kind:"match",title:"Semester vocabulary",mins:9,text:"Match twelve terms from across the semester.",items:VOCAB},
+   {kind:"mc",title:"Shortcut sprint",mins:7,text:"Pick the keyboard shortcut for each tool or command (Windows uses Ctrl and Alt; Mac uses Cmd and Option).",qs:SHORTCUTS},
+   {kind:"mc",title:"Exam-style scenarios",mins:6,text:"Real exam items often describe a situation. Choose the best solution.",qs:SCENARIOS}],
+  quiz:spreadAll([
+   {q:"How many domains are on the ACP Illustrator exam?",o:["5","3","7","10"],a:0},
+   {q:"Which domain covers exporting and PDFs?",o:["Publishing Digital Media","Organizing Documents","Project Setup & Interface","Working in the Design Industry"],a:0},
+   {q:"About how long is the exam?",o:["About 50 minutes","About 10 minutes","About 3 hours","There is no time limit"],a:0},
+   {q:"A hard item stalls you. What should you do?",o:["Answer your best guess, flag it, and come back","Leave it blank","Quit the exam","Spend 15 minutes on it"],a:0},
+   {q:"What should you read before acting on an item?",o:["The whole question, including the last sentence","Only the first word","Only the answer choices","Nothing; act fast"],a:0}],2)},
+ thu:{open:"2026-12-10",label:"Thu",date:"Dec 10",title:"ACP practice exam",exit:"Which domain was your lowest on the practice exam? What will you review first?",
+  stations:[
+   {kind:"exam",title:"ACP practice exam",mins:35,text:"30 questions, 6 from each domain. One answer per question; you can flag questions and change answers until you submit. This is a <b>practice diagnostic</b>: it shows which domains to study before the real exam."},
+   {kind:"review",title:"Review what you missed",mins:10,text:"Each question you missed is here with an explanation. Try each one again until it&rsquo;s right."}],
+  quiz:[]},
+ fri:{open:"2026-12-11",label:"Fri",date:"Dec 11",title:"Targeted review",exit:"What is one exam-day strategy you will use, and why?",
+  stations:[
+   {kind:"drills",title:"Domain drills",mins:22,text:"Your practice-exam results are below. Work through the drills for your <b>two focus domains</b> (marked ★). The other domains are optional extra practice."},
+   {kind:"plan",title:"My study plan",mins:5,text:"Write a short study plan for the real exam."},
+   {kind:"read",title:"Read: Exam-day strategies",mins:8,read:"FRI"}],
+  quiz:spreadAll([
+   {q:"Which domain covers layers and alignment?",o:["Organizing Documents","Publishing Digital Media","Working in the Design Industry","Project Setup & Interface"],a:0},
+   {q:"Clicking (not dragging) with the Pen tool makes…",o:["a corner point","a smooth point","a gradient","an artboard"],a:0},
+   {q:"Which preset is for a commercial printer?",o:["[Press Quality]","[Smallest File Size]","[Illustrator Default]","[High Quality Print]"],a:0},
+   {q:"The @3x version of a 40-pixel icon is…",o:["120 pixels","43 pixels","80 pixels","400 pixels"],a:0},
+   {q:"Which object becomes the clipping path?",o:["The top object","The bottom object","The biggest object","The newest layer"],a:0},
+   {q:"What does CC BY require?",o:["Giving credit to the creator","Paying the creator","Never changing the image","Printing only"],a:0},
+   {q:"Where do you change Document Color Mode?",o:["File > Document Color Mode","Window > Swatches","Effect > Stylize","Type > Glyphs"],a:0},
+   {q:"On exam day, an item stalls you for more than two minutes. What should you do?",o:["Answer your best guess, flag it, and move on","Leave it blank","Restart the exam","Keep going until time runs out"],a:0}],3)}
+};
+var DAY_ORDER=["mon","tue","wed","thu","fri"];
+
+/* ================= state ================= */
+var S={sid:"",name:"",period:"",day:"",days:{}};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv)for(var k0 in sv)S[k0]=sv[k0];}catch(e){}
+if(!S.sid)S.sid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+var now=new Date(),iso=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+var PREVIEW=/[?&]preview=cowboys\b/i.test(location.search);
+function isOpen(k){return PREVIEW||iso>=DAYS[k].open;}
+var todayKey=DAY_ORDER.filter(function(k){return DAYS[k].open===iso;})[0];
+if(todayKey)S.day=todayKey;else if(!DAYS[S.day]||!isOpen(S.day)){var od0=DAY_ORDER.filter(isOpen);S.day=od0.length?od0[od0.length-1]:"mon";}
+function D(k){k=k||S.day;if(!S.days[k])S.days[k]={cur:0,start:Date.now(),st:{},quiz:{},exit:""};return S.days[k];}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function pages(){var d=DAYS[S.day],p=d.stations.map(function(s,i){return {kind:"st",i:i,title:s.title,mins:s.mins};});if(d.quiz.length)p.push({kind:"quiz",title:"Quick check",mins:5});p.push({kind:"report",title:"Lab report"});return p;}
+function stState(i,k){var d=D(k);if(!d.st[i])d.st[i]={best:0,passed:false,checks:0};return d.st[i];}
+/* No penalty for attempts: the score is the most a student has finished correctly */
+function record(st,pct,note){st.checks++;if(pct>st.best)st.best=pct;if(pct>=100)st.passed=true;if(note!=null)st.note=note;save();renderNav();}
+function quizScore(){var d=D(),q=DAYS[S.day].quiz,g=0,done=0;q.forEach(function(x,i){var r=d.quiz[i];if(r&&r.ok){done++;g+=r.tries<=2?1:0.5;}});return {got:g,of:q.length,done:done===q.length};}
+
+/* ================= results to teacher ================= */
+function payload(status){var day=DAYS[S.day],d=D(),acc=[],passed=0,details=[];
+  day.stations.forEach(function(s,i){var r=d.st[i];acc.push(r&&r.checks?r.best:"");if(r&&r.passed)passed++;
+    details.push(s.title+": "+(r&&r.checks?r.best+"%"+(r.passed?" ✓":"")+(r.note?" ("+r.note+")":""):"not tried"));});
+  var tried=acc.filter(function(v){return v!=="";}),q=quizScore();
+  return {lab:"pen",sid:S.sid,day:"Output Lab · "+day.label+" "+day.date+" – "+day.title,name:S.name,period:S.period,status:status,minutes:Math.floor((Date.now()-d.start)/60000),
+    passed:passed,stations:day.stations.length,avgAcc:tried.length?Math.round(tried.reduce(function(a,b){return a+b;},0)/tried.length):"",quiz:q.of?q.got:"",quizOf:q.of||"",acc:acc,details:details.join("; "),exit:d.exit||""};}
+function send(status,cb){if(!HAS_URL||!S.name){cb&&cb(false);return;}
+  try{fetch(RESULTS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload(status))}).then(function(){cb&&cb(true);}).catch(function(){cb&&cb(false);});}catch(e){cb&&cb(false);}}
+var syncT=null;function autoSync(){if(!HAS_URL)return;clearTimeout(syncT);syncT=setTimeout(function(){send(D().submittedAt?"Submitted (updated)":"In progress");},4000);}
+
+/* ================= page chrome ================= */
+var tick=null;
+function renderDays(){var box=$("#days");box.innerHTML="";DAY_ORDER.forEach(function(k){var d=DAYS[k],b=document.createElement("button");b.setAttribute("aria-pressed",k===S.day);
+  b.innerHTML=(isOpen(k)?"":"🔒 ")+d.label+" "+d.date+"<small>"+(isOpen(k)?d.title:"Opens "+d.label+" "+d.date)+"</small>";b.onclick=function(){S.day=k;save();render();};box.appendChild(b);});}
+function isDone(p){if(p.kind==="st")return stState(p.i).passed;if(p.kind==="quiz")return quizScore().done;return false;}
+function renderNav(){autoSync();var nav=$("#nav");nav.innerHTML="";var d=D();
+  pages().forEach(function(p,i){var li=document.createElement("li"),b=document.createElement("button");if(isDone(p))b.className="done";if(i===d.cur)b.setAttribute("aria-current","step");
+    b.innerHTML='<span class="n">'+(p.kind==="report"?"✓":(i+1))+'</span><span class="t">'+esc(p.title)+'<small>'+(p.kind==="report"?"Turn in":(isDone(p)?"Complete":"About "+p.mins+" min"))+'</small></span>';
+    b.onclick=function(){go(i);};li.appendChild(b);nav.appendChild(li);});
+  $("#timer").textContent="Time in lab today: "+Math.floor((Date.now()-d.start)/60000)+" min";}
+function go(i){D().cur=i;save();render();$("#stage").focus({preventScroll:true});window.scrollTo(0,0);}
+function lockedPage(){var day=DAYS[S.day];$("#nav").innerHTML="";$("#timer").textContent="";var od=DAY_ORDER.filter(isOpen);
+  $("#stage").innerHTML='<h2>🔒 '+esc(day.label+" "+day.date)+': '+esc(day.title)+'</h2><p class="lede">This day unlocks on <b>'+esc(day.label+" "+day.date)+'</b>. Come back then!</p>'+
+   (od.length?'<div class="row-actions"><button class="btn" id="gotoday">Go to '+esc(DAYS[od[od.length-1]].label)+'’s stations</button></div>':'<p class="note">The Output Lab opens Monday, Dec 7.</p>');
+  var g=$("#gotoday");if(g)g.onclick=function(){S.day=od[od.length-1];save();render();};}
+var KINDS={};
+function render(){clearInterval(tick);renderDays();if(!isOpen(S.day)){lockedPage();return;}var d=D(),pg=pages();if(d.cur>=pg.length)d.cur=0;renderNav();var p=pg[d.cur],st=$("#stage");
+  if(p.kind==="quiz")quizPage(st);else if(p.kind==="report")reportPage(st);else{var sd=DAYS[S.day].stations[p.i];KINDS[sd.kind](st,p.i,sd);}}
+function nextBtn(){return D().cur<pages().length-1?'<button class="btn ghost" data-next>Next</button>':'';}
+function wireNext(st){var nb=$("[data-next]",st);if(nb)nb.onclick=function(){go(D().cur+1);};}
+function head(sd,i,tag){return '<h2>'+esc(DAYS[S.day].label)+' station '+(i+1)+': '+esc(sd.title)+'</h2><p class="time">About '+sd.mins+' minutes · '+(tag||"no penalty for extra tries")+'</p>'+(sd.text?'<p class="lede">'+sd.text+'</p>':'');}
+function scoreLine(st){return st.checks?'<p class="note">Your score so far: <b>'+st.best+'%</b>'+(st.passed?" ✓ complete":"")+'</p>':'';}
+
+/* ================= generic station types ================= */
+var uid=0;
+function mcBlock(host,qs,store,onChange){
+  host.innerHTML=qs.map(function(q,k){var nm="m"+(uid++);return '<div class="q" data-k="'+k+'"><p>'+(k+1)+'. '+(q.html?q.q:esc(q.q))+'</p><div class="mc">'+q.o.map(function(o,j){return '<label><input type="radio" name="'+nm+'" value="'+j+'"><span>'+esc(o)+'</span></label>';}).join("")+'</div><button class="btn sm">Check</button><div class="fb"></div></div>';}).join("");
+  $$(".q",host).forEach(function(el){var k=+el.dataset.k,q=qs[k],r=store[k]||{tries:0,ok:false},btn=$(".btn",el),box=$(".fb",el);
+    function lock(){btn.disabled=true;$$("input",el).forEach(function(x){x.disabled=true;if(+x.value===q.a){x.checked=true;x.closest("label").classList.add("ok");}});fb(box,"ok","Correct."+(q.why?" "+esc(q.why):""));}
+    if(r.ok)lock();
+    btn.onclick=function(){var c=$("input:checked",el);if(!c){fb(box,"info","Choose an answer first.");return;}r.tries++;
+      if(+c.value===q.a){r.ok=true;lock();}else{c.closest("label").classList.add("bad");c.checked=false;fb(box,"bad","Not quite. Try another answer.");}
+      store[k]=r;onChange();};});}
+KINDS.mc=function(stage,i,sd){var st=stState(i),qs=sd.qs;st.qs=st.qs||{};
+  stage.innerHTML=head(sd,i)+'<div id="mcb"></div><div id="sc">'+scoreLine(st)+'</div><div class="row-actions">'+nextBtn()+'</div>';
+  mcBlock($("#mcb",stage),qs,st.qs,function(){var ok=qs.filter(function(q,k){return st.qs[k]&&st.qs[k].ok;}).length,t=Object.keys(st.qs).reduce(function(a,k){return a+st.qs[k].tries;},0);
+    record(st,Math.round(ok/qs.length*100),t+" tries for "+qs.length+" questions");$("#sc",stage).innerHTML=scoreLine(st);});wireNext(stage);};
+KINDS.read=function(stage,i,sd){var R=READ[sd.read],st=stState(i);st.qs=st.qs||{};var sd2={title:sd.title,mins:sd.mins,text:"Read the article, then answer the questions. You can scroll back up any time."};
+  stage.innerHTML=head(sd2,i)+'<article class="rd"><h3 style="margin-top:4px">'+esc(R.title)+'</h3>'+R.p.map(function(p){return '<p>'+p+'</p>';}).join("")+'</article><h3>Questions</h3><div id="mcb"></div><div id="sc">'+scoreLine(st)+'</div><div class="row-actions">'+nextBtn()+'</div>';
+  mcBlock($("#mcb",stage),R.qs,st.qs,function(){var ok=R.qs.filter(function(q,k){return st.qs[k]&&st.qs[k].ok;}).length;record(st,Math.round(ok/R.qs.length*100));$("#sc",stage).innerHTML=scoreLine(st);});wireNext(stage);};
+KINDS.sort=function(stage,i,sd){var st=stState(i);st.v=st.v||{};
+  stage.innerHTML=head(sd,i)+sd.items.map(function(it,k){return '<div class="srow" data-k="'+k+'"><p>'+(k+1)+'. '+esc(it[0])+'</p><div class="seg">'+sd.opts.map(function(o,j){return '<button data-o="'+j+'" aria-pressed="'+(st.v[k]===j)+'">'+esc(o)+'</button>';}).join("")+'</div></div>';}).join("")+
+    '<div class="row-actions"><button class="btn" id="chk">Check answers</button>'+nextBtn()+'</div><div class="fb" id="sfb"></div><div id="sc">'+scoreLine(st)+'</div>';
+  $$(".srow",stage).forEach(function(el){var k=+el.dataset.k;$$("button",el).forEach(function(b){b.onclick=function(){st.v[k]=+b.dataset.o;$$("button",el).forEach(function(x){x.setAttribute("aria-pressed",x===b);});el.style.background="";save();};});});
+  $("#chk",stage).onclick=function(){var right=0;sd.items.forEach(function(it,k){var el=$('.srow[data-k="'+k+'"]',stage);if(st.v[k]==null){el.style.background="";return;}var ok=st.v[k]===it[1];el.style.background=ok?"var(--ok-bg)":"var(--bad-bg)";if(ok)right++;});
+    record(st,Math.round(right/sd.items.length*100));$("#sc",stage).innerHTML=scoreLine(st);
+    fb($("#sfb",stage),right===sd.items.length?"ok":"info",right===sd.items.length?"All "+right+" correct!":right+" of "+sd.items.length+" correct so far. Change the red (or blank) ones and check again.");};
+  wireNext(stage);};
+KINDS.match=function(stage,i,sd){var st=stState(i);st.v=st.v||{};var defs=sd.items.map(function(x){return x[1];}).slice().sort();
+  stage.innerHTML=head(sd,i)+sd.items.map(function(it,k){return '<label class="field" data-k="'+k+'"><span>'+esc(it[0])+'</span><select style="max-width:620px"><option value="">Choose the meaning…</option>'+defs.map(function(d){return '<option'+(st.v[k]===d?" selected":"")+'>'+esc(d)+'</option>';}).join("")+'</select></label>';}).join("")+
+    '<div class="row-actions"><button class="btn" id="chk">Check answers</button>'+nextBtn()+'</div><div class="fb" id="sfb"></div><div id="sc">'+scoreLine(st)+'</div>';
+  $$(".field select",stage).forEach(function(s){s.onchange=function(){st.v[s.closest(".field").dataset.k]=s.value;save();};});
+  $("#chk",stage).onclick=function(){var right=0;sd.items.forEach(function(it,k){var f=$('.field[data-k="'+k+'"]',stage),v=$("select",f).value,ok=v===it[1];f.classList.toggle("ok",ok);f.classList.toggle("bad",!!v&&!ok);if(ok)right++;});
+    record(st,Math.round(right/sd.items.length*100));$("#sc",stage).innerHTML=scoreLine(st);
+    fb($("#sfb",stage),right===sd.items.length?"ok":"info",right===sd.items.length?"All matched!":right+" of "+sd.items.length+" correct. Fix the red or blank ones.");};
+  wireNext(stage);};
+KINDS.pick=function(stage,i,sd){var st=stState(i);st.v=st.v||{};st.qs=st.qs||{};st.pickBest=st.pickBest||0;
+  stage.innerHTML=head(sd,i)+'<div class="pick" id="pk">'+sd.items.map(function(it,k){return '<label data-k="'+k+'"><input type="checkbox"'+(st.v[k]?" checked":"")+'> '+esc(it[0])+'</label>';}).join("")+'</div>'+
+   '<div class="row-actions"><button class="btn" id="chk">Check my package</button></div><div class="fb" id="sfb"></div><h3>Questions</h3><div id="mcb"></div><div id="sc">'+scoreLine(st)+'</div><div class="row-actions">'+nextBtn()+'</div>';
+  function score(){var ok=sd.qs.filter(function(q,k){return st.qs[k]&&st.qs[k].ok;}).length;record(st,Math.round((st.pickBest+ok)/(sd.items.length+sd.qs.length)*100));$("#sc",stage).innerHTML=scoreLine(st);}
+  $$("#pk input",stage).forEach(function(x){x.onchange=function(){st.v[x.closest("label").dataset.k]=x.checked;x.closest("label").className="";save();};});
+  $("#chk",stage).onclick=function(){var right=0;sd.items.forEach(function(it,k){var l=$('#pk label[data-k="'+k+'"]',stage),ok=!!st.v[k]===!!it[1];l.className=ok?"ok":"bad";if(ok)right++;});
+    st.pickBest=Math.max(st.pickBest,right);score();fb($("#sfb",stage),right===sd.items.length?"ok":"info",right===sd.items.length?"Exactly right: the file, its links, its fonts (when allowed), and a report.":right+" of "+sd.items.length+" decisions are right. Red ones need to change.");};
+  mcBlock($("#mcb",stage),sd.qs,st.qs,score);wireNext(stage);};
+
+/* ================= Monday: Save Adobe PDF ================= */
+KINDS.pdf=function(stage,i,sd){var st=stState(i);st.v=st.v||PDFJOBS.map(function(){return {preset:"[Illustrator Default]",trim:false,bleed:false};});st.ok=st.ok||{};var ji=0;
+  stage.innerHTML=head(sd,i)+'<div class="tabs" id="tt"></div><div class="grid2"><div><div class="spec" id="spec"></div></div>'+
+   '<div class="pnl"><h4>Save Adobe PDF</h4><div class="bd"><label>Adobe PDF Preset<select id="pre">'+PRESETS.map(function(p){return '<option>'+esc(p[0])+'</option>';}).join("")+'</select></label><p class="note" id="desc" style="margin:0"></p>'+
+   '<b style="margin-top:6px">Marks and Bleeds</b><label class="inl"><input type="checkbox" id="trim"> Trim Marks</label><label class="inl"><input type="checkbox" id="bleed"> Use Document Bleed Settings</label><p class="note" id="bl" style="margin:0"></p></div></div></div>'+
+   '<div class="row-actions"><button class="btn" id="chk">Save PDF</button>'+nextBtn()+'</div><div class="fb" id="sfb"></div><div id="sc">'+scoreLine(st)+'</div>';
+  function tabs(){$("#tt",stage).innerHTML=PDFJOBS.map(function(j,k){return '<button class="btn sm '+(k===ji?"":"ghost")+'" data-j="'+k+'">'+esc(j.name)+(st.ok[k]?" ✓":"")+'</button>';}).join("");
+    $$("#tt button",stage).forEach(function(b){b.onclick=function(){ji=+b.dataset.j;$("#sfb",stage).className="fb";tabs();paint();};});}
+  function paint(){var J=PDFJOBS[ji],v=st.v[ji];$("#spec",stage).innerHTML='<p style="margin:0 0 6px"><b>Spec card · '+esc(J.name)+'</b></p><p style="margin:0 0 4px" class="note">From: '+esc(J.who)+'</p><p style="margin:0">'+J.spec+'</p>';
+    $("#pre",stage).value=v.preset;$("#trim",stage).checked=v.trim;$("#bleed",stage).checked=v.bleed;
+    $("#desc",stage).textContent=(PRESETS.filter(function(p){return p[0]===v.preset;})[0]||["",""])[1];$("#bl",stage).textContent=v.bleed?"Bleed: 0.125 in on all sides (from Document Setup)":"Bleed: 0 in";}
+  $("#pre",stage).onchange=function(e){st.v[ji].preset=e.target.value;save();paint();};$("#trim",stage).onchange=function(e){st.v[ji].trim=e.target.checked;save();paint();};$("#bleed",stage).onchange=function(e){st.v[ji].bleed=e.target.checked;save();paint();};
+  $("#chk",stage).onclick=function(){var J=PDFJOBS[ji],v=st.v[ji],m=[];if(v.preset!==J.preset)m.push("The <b>preset</b> doesn&rsquo;t match the spec card.");
+    if(v.trim!==J.trim)m.push(J.trim?"The printer asked for <b>trim marks</b>.":"This job doesn&rsquo;t need <b>trim marks</b>; they&rsquo;d just clutter the page.");
+    if(v.bleed!==J.bleed)m.push(J.bleed?"Turn on <b>Use Document Bleed Settings</b> so the bleed is included.":"This job won&rsquo;t be trimmed, so leave the bleed off.");
+    if(!m.length)st.ok[ji]=1;var n=Object.keys(st.ok).length;record(st,Math.round(n/PDFJOBS.length*100));tabs();$("#sc",stage).innerHTML=scoreLine(st);
+    fb($("#sfb",stage),m.length?"info":"ok",m.length?m.join("<br>"):(n===PDFJOBS.length?"All four PDFs match their specs!":"PDF saved to spec. Try the next job."));};
+  tabs();paint();wireNext(stage);};
+
+/* ================= Tuesday: Export for Screens ================= */
+var SCALES=[["0.5x",0.5],["1x",1],["2x",2],["3x",3],["4x",4]],FMTS=["PNG","JPG","SVG","PDF"];
+KINDS.screens=function(stage,i,sd){var st=stState(i);st.r=st.r||SCREEN_JOBS.map(function(){return [{s:"1x",suf:"",f:"PNG"}];});st.ok=st.ok||{};var ji=0;
+  stage.innerHTML=head(sd,i)+'<div class="tabs" id="tt"></div><div class="grid2"><div class="spec" id="spec"></div>'+
+   '<div class="pnl"><h4>Export for Screens · Formats</h4><div class="bd"><div id="rows"></div><button class="btn sm ghost" id="add" style="align-self:flex-start">+ Add Scale</button><b>Output</b><div class="out" id="out"></div></div></div></div>'+
+   '<div class="row-actions"><button class="btn" id="chk">Export Artboard</button>'+nextBtn()+'</div><div class="fb" id="sfb"></div><div id="sc">'+scoreLine(st)+'</div>';
+  function outs(){var J=SCREEN_JOBS[ji];return st.r[ji].map(function(r){var sc=(SCALES.filter(function(s){return s[0]===r.s;})[0]||["1x",1])[1],vec=r.f==="SVG"||r.f==="PDF";
+    var name=J.art+(r.suf||"").trim()+"."+r.f.toLowerCase();return {name:name,px:vec?"vector":Math.round(J.w*sc)+"×"+Math.round(J.h*sc)};});}
+  function tabs(){$("#tt",stage).innerHTML=SCREEN_JOBS.map(function(j,k){return '<button class="btn sm '+(k===ji?"":"ghost")+'" data-j="'+k+'">'+esc(j.name)+(st.ok[k]?" ✓":"")+'</button>';}).join("");
+    $$("#tt button",stage).forEach(function(b){b.onclick=function(){ji=+b.dataset.j;$("#sfb",stage).className="fb";tabs();paint();};});}
+  function paint(){var J=SCREEN_JOBS[ji];$("#spec",stage).innerHTML='<p style="margin:0 0 6px"><b>Request · '+esc(J.name)+'</b></p><p class="note" style="margin:0 0 6px">Artboard: <b>'+J.art+'</b> · '+J.w+' × '+J.h+' px</p><p style="margin:0">'+J.spec+'</p>';
+    $("#rows",stage).innerHTML=st.r[ji].map(function(r,k){return '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap" data-r="'+k+'"><select data-f="s">'+SCALES.map(function(s){return '<option'+(r.s===s[0]?" selected":"")+'>'+s[0]+'</option>';}).join("")+'</select>'+
+      '<input type="text" data-f="suf" value="'+esc(r.suf)+'" placeholder="Suffix" style="width:90px"><select data-f="f">'+FMTS.map(function(f){return '<option'+(r.f===f?" selected":"")+'>'+f+'</option>';}).join("")+'</select><button class="btn sm ghost" data-del="'+k+'" aria-label="Remove row">✕</button></div>';}).join("");
+    $$("#rows [data-r]",stage).forEach(function(row){var k=+row.dataset.r;$$("[data-f]",row).forEach(function(el){el.oninput=el.onchange=function(){st.r[ji][k][el.dataset.f]=el.value;save();showOut();};});});
+    $$("#rows [data-del]",stage).forEach(function(b){b.onclick=function(){if(st.r[ji].length>1){st.r[ji].splice(+b.dataset.del,1);save();paint();}};});showOut();}
+  function showOut(){$("#out",stage).innerHTML=outs().map(function(o){return esc(o.name)+'  <span class="note">('+o.px+')</span>';}).join("<br>");}
+  $("#add",stage).onclick=function(){st.r[ji].push({s:"2x",suf:"@2x",f:st.r[ji][0].f});save();paint();};
+  $("#chk",stage).onclick=function(){var J=SCREEN_JOBS[ji],have=outs().map(function(o){return o.name+"|"+o.px;}),need=J.need.map(function(n){return n[0]+"|"+n[1];});
+    var miss=need.filter(function(n){return have.indexOf(n)<0;}),extra=have.filter(function(h){return need.indexOf(h)<0;}),dup=have.length!==new Set(have).size,m=[];
+    if(miss.length)m.push("Still missing: <b>"+miss.map(function(x){return esc(x.replace("|"," at "));}).join(", ")+"</b>.");
+    if(extra.length)m.push("Not requested (remove or fix): "+extra.map(function(x){return esc(x.replace("|"," at "));}).join(", ")+".");
+    if(dup)m.push("Two rows create the same file.");
+    if(!m.length)st.ok[ji]=1;var n=Object.keys(st.ok).length;record(st,Math.round(n/SCREEN_JOBS.length*100));tabs();$("#sc",stage).innerHTML=scoreLine(st);
+    fb($("#sfb",stage),m.length?"info":"ok",m.length?m.join("<br>")+'<br><span class="note">Tip: pixel size = artboard size × scale. The suffix is added before the extension.</span>':(n===SCREEN_JOBS.length?"Every request exported correctly!":"Exactly what the developer asked for. Try the next request."));};
+  tabs();paint();wireNext(stage);};
+
+/* ================= Thursday: practice exam ================= */
+function examStats(st){var by={};DOM.forEach(function(d){by[d[0]]={ok:0,n:0};});var ok=0;EXAM.forEach(function(q,k){by[q.d].n++;if(st.ans&&st.ans[k]===q.a){by[q.d].ok++;ok++;}});return {ok:ok,by:by};}
+function weakest(by){return DOM.map(function(d){return [d[0],by[d[0]].ok/by[d[0]].n];}).sort(function(a,b){return a[1]-b[1];}).slice(0,2).map(function(x){return x[0];});}
+function fmt(ms){var s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+KINDS.exam=function(stage,i,sd){var st=stState(i);st.ans=st.ans||{};st.flag=st.flag||{};
+  if(st.submitted){results();return;}
+  if(!st.started){stage.innerHTML=head(sd,i,"diagnostic: one answer per question")+'<div class="spec"><p style="margin:0 0 6px"><b>Before you start</b></p><ul style="margin:0;padding-left:20px"><li>30 questions, 6 from each of the 5 domains.</li><li>Aim to finish in about <b>35 minutes</b>. (The real exam is about 50 minutes.)</li><li>Use <b>Flag</b> on anything you want to revisit. You can change answers until you submit.</li><li>Answer every question. A blank is always wrong.</li></ul></div><div class="row-actions"><button class="btn" id="go">Start the practice exam</button></div>';
+    $("#go",stage).onclick=function(){st.started=Date.now();st.cur=0;save();KINDS.exam(stage,i,sd);};return;}
+  function draw(){var k=st.cur||0,q=EXAM[k],nm="ex"+k,answered=Object.keys(st.ans).length;
+    stage.innerHTML='<h2>ACP practice exam</h2><div class="exbar"><span>Question <b>'+(k+1)+'</b> of 30</span><span>Domain: '+esc(domName(q.d))+'</span><span>Answered: <b>'+answered+'</b>/30</span><span>Time: <b id="clk">'+fmt(Date.now()-st.started)+'</b></span></div>'+
+     '<div class="q" style="border-top:0"><p>'+(k+1)+'. '+esc(q.q)+'</p><div class="mc">'+q.o.map(function(o,j){return '<label class="'+(st.ans[k]===j?"sel":"")+'"><input type="radio" name="'+nm+'" value="'+j+'"'+(st.ans[k]===j?" checked":"")+'><span>'+esc(o)+'</span></label>';}).join("")+'</div></div>'+
+     '<div class="row-actions"><button class="btn ghost" id="pv"'+(k?"":" disabled")+'>← Previous</button><button class="btn ghost" id="fl">'+(st.flag[k]?"⚑ Unflag":"⚐ Flag")+'</button><button class="btn" id="nx"'+(k<29?"":" disabled")+'>Next →</button></div>'+
+     '<div class="qgrid" id="qg">'+EXAM.map(function(x,j){return '<button data-q="'+j+'" class="'+(st.ans[j]!=null?"ans ":"")+(st.flag[j]?"flg ":"")+(j===k?"cur":"")+'">'+(j+1)+'</button>';}).join("")+'</div>'+
+     '<div class="row-actions"><button class="btn" id="sub">Submit exam</button></div><div class="fb" id="sfb"></div>';
+    $$(".mc input",stage).forEach(function(r){r.onchange=function(){st.ans[k]=+r.value;st.pending=false;save();draw();};});
+    $("#pv",stage).onclick=function(){st.cur=k-1;save();draw();};$("#nx",stage).onclick=function(){st.cur=k+1;save();draw();};
+    $("#fl",stage).onclick=function(){st.flag[k]=!st.flag[k];save();draw();};
+    $$("#qg button",stage).forEach(function(b){b.onclick=function(){st.cur=+b.dataset.q;save();draw();};});
+    $("#sub",stage).onclick=function(){var blank=30-Object.keys(st.ans).length,flg=Object.keys(st.flag).filter(function(x){return st.flag[x];}).length;
+      if((blank||flg)&&!st.pending){st.pending=true;save();fb($("#sfb",stage),"bad",(blank?"<b>"+blank+"</b> question"+(blank>1?"s are":" is")+" unanswered. ":"")+(flg?"<b>"+flg+"</b> flagged. ":"")+"Click <b>Submit exam</b> again to submit anyway, or keep working.");return;}
+      var s=examStats(st);st.submitted=Date.now();st.mins=Math.round((st.submitted-st.started)/60000);var pct=Math.round(s.ok/30*100);
+      st.by=s.by;st.checks++;st.best=pct;st.passed=true;st.note=s.ok+"/30 in "+st.mins+" min; low: "+weakest(s.by).map(domName).join(", ");save();renderNav();results();};
+    clearInterval(tick);tick=setInterval(function(){var c=$("#clk");if(c)c.textContent=fmt(Date.now()-st.started);},1000);}
+  function results(){clearInterval(tick);var s=examStats(st),pct=Math.round(s.ok/30*100),w=weakest(s.by);
+    stage.innerHTML='<h2>Practice exam results</h2><p class="lede">You answered <b>'+s.ok+' of 30</b> correctly (<b>'+pct+'%</b>) in '+(st.mins||0)+' minutes. The dashed line marks 70%, about the passing level on the real exam. This was practice, so use it to decide what to study.</p>'+
+     '<div>'+DOM.map(function(d){var b=s.by[d[0]],p=Math.round(b.ok/b.n*100);return '<div class="dom"><span><b>'+esc(d[1])+'</b>'+(w.indexOf(d[0])>-1?' <span class="chip focus">focus</span>':'')+'</span><span>'+b.ok+'/'+b.n+'</span><div class="bar" title="'+p+'%"><i style="width:'+p+'%"></i></div></div>';}).join("")+'</div>'+
+     '<p>Your two focus domains for Friday: <b>'+w.map(domName).join("</b> and <b>")+'</b>.</p><div class="row-actions">'+nextBtn()+'</div>';wireNext(stage);}
+  draw();};
+KINDS.review=function(stage,i,sd){var ex=stState(0),st=stState(i);st.qs=st.qs||{};
+  if(!ex.submitted){stage.innerHTML=head(sd,i)+'<div class="fb show info">Finish and submit the practice exam first (station 1).</div>';return;}
+  var missed=EXAM.map(function(q,k){return k;}).filter(function(k){return ex.ans[k]!==EXAM[k].a;});
+  if(!missed.length){stage.innerHTML=head(sd,i)+'<div class="fb show ok">You didn&rsquo;t miss any questions. Excellent work!</div><div class="row-actions">'+nextBtn()+'</div>';if(!st.passed)record(st,100,"none missed");wireNext(stage);return;}
+  var qs=missed.map(function(k){var q=EXAM[k];return {q:"("+domName(q.d)+") "+q.q,o:q.o,a:q.a,why:q.why};});
+  stage.innerHTML=head(sd,i)+'<p class="note">You missed <b>'+missed.length+'</b>. Each one shows why the right answer is right once you get it.</p><div id="mcb"></div><div id="sc">'+scoreLine(st)+'</div><div class="row-actions">'+nextBtn()+'</div>';
+  mcBlock($("#mcb",stage),qs,st.qs,function(){var ok=qs.filter(function(q,k){return st.qs[k]&&st.qs[k].ok;}).length;record(st,Math.round(ok/qs.length*100),missed.length+" missed");$("#sc",stage).innerHTML=scoreLine(st);});wireNext(stage);};
+
+/* ================= Friday ================= */
+KINDS.drills=function(stage,i,sd){var st=stState(i);st.qs=st.qs||{};var ex=stState(0,"thu"),by=ex.submitted?ex.by:null;
+  if(!st.focus||(!st.focus.length&&by))st.focus=by?weakest(by):[];var tab=st.tab||(st.focus[0]||"d1");
+  stage.innerHTML=head(sd,i)+'<div class="spec"><b>Practice exam results</b>'+(by?'<div class="chips" style="margin-top:8px">'+DOM.map(function(d){var b=by[d[0]];return '<span class="chip'+(st.focus.indexOf(d[0])>-1?" focus":"")+'">'+esc(d[1])+': '+b.ok+'/'+b.n+'</span>';}).join("")+'</div>':'<p class="note" style="margin:6px 0 0">No practice exam found on this Chromebook. Choose the two domains you want to focus on.</p>')+
+   '<p style="margin:10px 0 4px"><b>My two focus domains</b> (change them if your teacher suggests different ones):</p><div class="pick" id="fc">'+DOM.map(function(d){return '<label><input type="checkbox" data-d="'+d[0]+'"'+(st.focus.indexOf(d[0])>-1?" checked":"")+'> '+esc(d[1])+'</label>';}).join("")+'</div></div>'+
+   '<div class="tabs" id="tt" style="margin-top:14px"></div><div id="mcb"></div><div id="sc">'+scoreLine(st)+'</div><div class="row-actions">'+nextBtn()+'</div>';
+  function score(){if(st.focus.length!==2)return;var ok=0;st.focus.forEach(function(d){var s=st.qs[d]||{};DRILLS[d].forEach(function(q,k){if(s[k]&&s[k].ok)ok++;});});record(st,Math.round(ok/10*100),"focus: "+st.focus.map(domName).join(", "));$("#sc",stage).innerHTML=scoreLine(st);}
+  function tabs(){$("#tt",stage).innerHTML=DOM.map(function(d){var s=st.qs[d[0]]||{},n=DRILLS[d[0]].filter(function(q,k){return s[k]&&s[k].ok;}).length;return '<button class="btn sm '+(d[0]===tab?"":"ghost")+'" data-t="'+d[0]+'">'+(st.focus.indexOf(d[0])>-1?"★ ":"")+esc(d[1])+' ('+n+'/5)</button>';}).join("");
+    $$("#tt button",stage).forEach(function(b){b.onclick=function(){tab=b.dataset.t;st.tab=tab;save();tabs();drill();};});}
+  function drill(){st.qs[tab]=st.qs[tab]||{};mcBlock($("#mcb",stage),DRILLS[tab],st.qs[tab],function(){save();tabs();score();});}
+  $$("#fc input",stage).forEach(function(x){x.onchange=function(){var d=x.dataset.d,k=st.focus.indexOf(d);if(x.checked&&k<0){if(st.focus.length>=2){x.checked=false;fb($("#sc",stage),"info","Pick exactly two. Uncheck one first.");$("#sc",stage).className="fb show info";return;}st.focus.push(d);}else if(!x.checked&&k>-1)st.focus.splice(k,1);save();tabs();score();};});
+  tabs();drill();wireNext(stage);};
+KINDS.plan=function(stage,i,sd){var st=stState(i),dr=stState(0);st.v=st.v||{};var f=(dr.focus||[]).map(domName);
+  var P=[["review","For each focus domain, what will you review?"],["skill","One tool, shortcut, or skill you will practice in Illustrator:"],["check","How will you know you are ready for the real exam?"]];
+  stage.innerHTML=head(sd,i)+'<p>Your focus domains: <b>'+(f.length?esc(f.join(" and ")):"choose them in station 1 first")+'</b></p><div class="plan">'+P.map(function(p){return '<label class="field"><span>'+p[1]+'</span><textarea data-k="'+p[0]+'">'+esc(st.v[p[0]]||"")+'</textarea></label>';}).join("")+'</div><div id="sc">'+scoreLine(st)+'</div><div class="row-actions">'+nextBtn()+'</div>';
+  function score(){var n=P.filter(function(p){return (st.v[p[0]]||"").trim().length>=15;}).length+(f.length===2?1:0);record(st,Math.round(n/4*100));$("#sc",stage).innerHTML=scoreLine(st);}
+  $$("textarea",stage).forEach(function(t){t.oninput=function(){st.v[t.dataset.k]=t.value;save();clearTimeout(t._t);t._t=setTimeout(score,600);};});wireNext(stage);};
+
+/* ================= quick check & report ================= */
+function quizPage(stage){var day=DAYS[S.day],d=D();
+  stage.innerHTML='<h2>Quick check</h2><p class="time">About 5 minutes</p><p class="lede">Full credit if you get it right on the first or second try. Half credit after that.</p><div id="mcb"></div><div class="row-actions">'+nextBtn()+'</div>';
+  mcBlock($("#mcb",stage),day.quiz,d.quiz,function(){save();renderNav();});wireNext(stage);}
+function reportPage(stage){var day=DAYS[S.day],d=D(),q=quizScore(),pl=payload("");
+  var rows=day.stations.map(function(s,i){var r=d.st[i];return '<tr><td>'+esc(s.title)+(r&&r.note?'<br><span class="note">'+esc(r.note)+'</span>':'')+'</td><td>'+(r&&r.passed?"✓ Done":(r&&r.checks?"In progress":"Not tried"))+'</td><td class="num">'+(r&&r.checks?r.best+"%":"—")+'</td></tr>';}).join("");
+  var all=pl.passed===day.stations.length&&(!q.of||q.done);
+  stage.innerHTML='<h2>Lab report: '+esc(day.label+" "+day.date)+'</h2><p class="lede">'+esc(day.title)+'. Scores show how much of each station you finished correctly. Extra tries never lower them.</p><p><b>Name:</b> '+(S.name?esc(S.name):'<span style="color:var(--bad)">Type your name at the top of the page</span>')+' &nbsp; <b>Period:</b> '+esc(S.period||"—")+'</p>'+
+   '<div class="report"><table><thead><tr><th>Station</th><th>Status</th><th class="num">Score</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td>Stations done: '+pl.passed+' / '+day.stations.length+'</td><td>'+(q.of?"Quick check: "+q.got+" / "+q.of:"")+'</td><td></td></tr></tfoot></table>'+
+   '<h3>Exit ticket</h3><p>'+esc(day.exit)+'</p><textarea id="ex">'+esc(d.exit||"")+'</textarea>'+(all&&S.name?'<p><span class="stamp">Ready to publish</span></p>':'')+'</div>'+
+   '<p class="no-print">'+(HAS_URL?'Click <b>Submit to teacher</b> when you finish.':'Screenshot this report and attach it in Google Classroom.')+'</p><div class="row-actions">'+(HAS_URL?'<button class="btn" id="sub">Submit to teacher</button>':'')+'<button class="btn ghost" id="pdf">Save as PDF</button></div><div class="fb" id="subfb"></div>';
+  $("#ex",stage).addEventListener("input",function(e){d.exit=e.target.value;save();});$("#pdf",stage).onclick=function(){window.print();};
+  if(HAS_URL){var sb=$("#sub",stage),sf=$("#subfb",stage);if(d.submittedAt)fb(sf,"ok","Submitted at "+d.submittedAt+". You can submit again if you keep working.");
+    sb.onclick=function(){if(!S.name){fb(sf,"bad","Type your name at the top of the page, then submit.");$("#sname").focus();return;}if(!(d.exit||"").trim()){fb(sf,"bad","Answer the exit ticket before you submit.");$("#ex",stage).focus();return;}
+      sb.disabled=true;fb(sf,"info","Sending…");send("Submitted",function(ok){sb.disabled=false;if(ok){d.submittedAt=new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});save();fb(sf,"ok","Submitted at "+d.submittedAt+". Your teacher can see your results.");}else fb(sf,"bad","Couldn’t reach the results sheet. Try again, or turn in a screenshot instead.");});};}}
+
+var nm=$("#sname"),pd=$("#speriod");nm.value=S.name;pd.value=S.period;
+function needName(){nm.classList.toggle("need",!nm.value.trim());}
+nm.addEventListener("input",function(){S.name=nm.value.trim();save();needName();});pd.addEventListener("input",function(){S.period=pd.value.trim();save();});needName();
+setInterval(function(){if(isOpen(S.day)&&$("#timer").textContent)$("#timer").textContent="Time in lab today: "+Math.floor((Date.now()-D().start)/60000)+" min";},30000);
+window.__outLab={EXAM:EXAM,S:function(){return S;}};
+render();
+})();
+</script>
+</body>
+</html>
